@@ -1,0 +1,2850 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F3EFE5">
+<meta name="description" content="Safar is a calm trip expense ledger for groups — split expenses fairly, simplify who owes whom, and settle in one tap via UPI.">
+<title>Safar — Split trip expenses, settle via UPI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 38'%3E%3Crect width='38' height='38' rx='12' fill='%23173D34'/%3E%3Cpath d='M9.5 25.5c4.6-10.5 10.4-12.8 19-11.6' fill='none' stroke='%23FFF9EF' stroke-width='2.1' stroke-linecap='round' stroke-dasharray='1 5.2'/%3E%3Ccircle cx='9.5' cy='25.5' r='3.3' fill='%23D95C3A'/%3E%3Ccircle cx='28.5' cy='13.9' r='3.3' fill='%23E5AE48'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #F3EFE5;
+  --surface: #FFFCF6;
+  --surface-2: #F7F3EA;
+  --ink: #16251F;
+  --ink-2: #34463F;
+  --muted: #5E6B64;
+  --faint: #8F9993;
+  --line: #DFD8C9;
+  --line-strong: #C9C0AE;
+  --pine: #173D34;
+  --pine-deep: #0F2C25;
+  --coral: #D95C3A;
+  --coral-strong: #B44326;
+  --coral-deep: #BF4A2A;
+  --coral-deep-hover: #A63D21;
+  --coral-soft: #FAE4DA;
+  --gold: #E5AE48;
+  --gold-soft: #F7EBD0;
+  --green: #1D7259;
+  --green-soft: #DCEDE5;
+  --red: #AD432C;
+  --red-soft: #F8E0D8;
+  --shadow-sm: 0 1px 2px rgba(22, 37, 31, .05), 0 12px 30px -24px rgba(22, 37, 31, .35);
+  --shadow-md: 0 2px 4px rgba(22, 37, 31, .04), 0 26px 54px -32px rgba(22, 37, 31, .38);
+  --font-sans: "Avenir Next", Avenir, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, "URW Palladio L", Georgia, serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-width: 300px;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(23, 61, 52, .065) .75px, transparent .75px);
+  background-size: 18px 18px;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body:has(dialog[open]) { overflow: hidden; }
+::selection { background: rgba(217, 92, 58, .24); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+a { color: var(--pine); }
+p, h1, h2, h3, h4 { overflow-wrap: break-word; }
+.icon { display: block; flex: none; }
+.icon-slot { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: fixed; left: 16px; top: -80px; z-index: 10000;
+  background: var(--pine); color: #FFF9EF; padding: 12px 18px; border-radius: 12px;
+  font-weight: 700; font-size: 13px; text-decoration: none; transition: top .2s ease;
+}
+.skip-link:focus { top: 14px; }
+:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; border-radius: 8px; }
+.page-grain {
+  position: fixed; inset: 0; z-index: 9998; pointer-events: none; opacity: .035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+}
+
+.shell { width: min(1240px, calc(100% - 48px)); margin-inline: auto; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(243, 239, 229, .88);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+  border-bottom: 1px solid rgba(201, 192, 174, .62);
+}
+.topbar__inner { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 76px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); border-radius: 12px; flex: none; }
+.brand__mark { width: 38px; height: 38px; flex: none; filter: drop-shadow(0 8px 12px rgba(23, 61, 52, .22)); }
+.brand__text { display: flex; flex-direction: column; line-height: 1; }
+.brand__name { font-family: var(--font-display); font-size: 29px; font-weight: 700; letter-spacing: -.025em; }
+.brand__tag { margin-top: 4px; font-size: 9px; font-weight: 700; letter-spacing: .19em; text-transform: uppercase; color: var(--muted); }
+.topbar__actions { display: flex; align-items: center; gap: 6px; flex: none; }
+
+.btn {
+  appearance: none; -webkit-appearance: none; border: 1px solid transparent; background: transparent;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 19px; border-radius: 999px;
+  font-size: 13.5px; font-weight: 600; line-height: 1; letter-spacing: -.005em;
+  text-decoration: none; white-space: nowrap; cursor: pointer; user-select: none;
+  transition: transform .18s ease, background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn--primary { background: var(--pine); color: #FFF9EF; box-shadow: 0 12px 24px -14px rgba(23, 61, 52, .7); }
+.btn--primary:hover { background: var(--pine-deep); }
+.btn--quiet { color: var(--ink-2); padding: 0 12px; }
+.btn--quiet:hover { background: rgba(23, 61, 52, .065); color: var(--ink); }
+.btn--outline { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+.btn--outline:hover { background: #FFFFFF; border-color: var(--pine); }
+.btn--soft { background: var(--surface-2); color: var(--ink); border-color: var(--line); }
+.btn--soft:hover { background: #FFFFFF; border-color: var(--line-strong); }
+.btn--ghost { color: var(--ink-2); }
+.btn--ghost:hover { background: var(--surface-2); color: var(--ink); }
+.btn--upi { background: var(--coral-deep); color: #FFFFFF; box-shadow: 0 12px 22px -14px rgba(166, 61, 33, .85); }
+.btn--upi:hover { background: var(--coral-deep-hover); }
+.btn--danger { background: var(--red); color: #FFFFFF; box-shadow: 0 12px 24px -14px rgba(173, 67, 44, .7); }
+.btn--danger:hover { background: #923522; }
+.btn--sm { min-height: 40px; padding: 0 15px; font-size: 12.5px; gap: 6px; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+.link-btn {
+  appearance: none; border: 0; background: none; padding: 3px 4px; margin: 0;
+  display: inline-flex; align-items: center; min-height: 32px;
+  font-size: 12px; font-weight: 700; color: var(--pine); cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(23, 61, 52, .32);
+  border-radius: 4px; line-height: 1.4;
+}
+.link-btn:hover { color: var(--coral-strong); text-decoration-color: currentColor; }
+.icon-btn {
+  appearance: none; border: 0; background: transparent; color: var(--muted);
+  width: 40px; height: 40px; border-radius: 50%; display: inline-grid; place-items: center;
+  cursor: pointer; flex: none; transition: background-color .18s ease, color .18s ease;
+}
+.icon-btn:hover { background: var(--surface-2); color: var(--ink); }
+.icon-btn--danger:hover { background: var(--red-soft); color: var(--red); }
+
+main.shell { padding-block: 38px 58px; }
+
+.hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 330px); align-items: center; gap: 20px; padding: 10px 8px 34px; }
+.hero__copy { min-width: 0; position: relative; z-index: 1; }
+.eyebrow { display: flex; align-items: center; gap: 10px; margin: 0 0 15px; color: var(--ink-2); font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.eyebrow__rule { width: 26px; height: 1px; background: var(--coral); flex: none; }
+.hero__title { margin: 0; font-family: var(--font-display); font-size: clamp(48px, 6.4vw, 84px); font-weight: 600; line-height: .96; letter-spacing: -.038em; color: var(--ink); text-wrap: balance; overflow-wrap: anywhere; }
+.hero__sub { margin: 18px 0 0; max-width: 50ch; color: var(--muted); font-size: clamp(15px, 1.45vw, 17.5px); line-height: 1.55; }
+.hero__people { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 22px; }
+.avatar-stack { display: flex; align-items: center; }
+.avatar-stack .avatar { margin-left: -9px; border: 2.5px solid var(--bg); }
+.avatar-stack .avatar:first-child { margin-left: 0; }
+.avatar-stack__more { margin-left: -9px; border: 2.5px solid var(--bg); background: var(--pine); color: #FFF9EF; }
+.hero__count { color: var(--ink-2); font-size: 13px; font-weight: 600; }
+.text-link {
+  appearance: none; border: 0; background: none; padding: 6px 3px; min-height: 34px;
+  display: inline-flex; align-items: center; gap: 5px; color: var(--pine);
+  font-size: 12.5px; font-weight: 700; cursor: pointer; border-radius: 6px;
+  text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(23, 61, 52, .32);
+}
+.text-link:hover { color: var(--coral-strong); text-decoration-color: currentColor; }
+.hero__art { justify-self: end; width: 100%; max-width: 340px; min-width: 0; }
+.route-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.route-svg .route-path { fill: none; stroke: var(--pine); stroke-width: 1.7; stroke-linecap: round; stroke-dasharray: 1 8; }
+.route-svg .stop { stroke: var(--bg); stroke-width: 3; }
+.route-svg .stop-halo { fill: none; stroke: currentColor; stroke-width: 1.2; opacity: .28; }
+.route-svg text { font-family: var(--font-sans); font-size: 8.5px; font-weight: 700; letter-spacing: .13em; fill: var(--muted); }
+.hero__art-caption { margin: 6px 6px 0 0; text-align: right; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+
+.avatar {
+  --av-bg: #DDE7D7; --av-fg: #2F5940;
+  width: 40px; height: 40px; border-radius: 50%; display: inline-grid; place-items: center; flex: none;
+  background: var(--av-bg); color: var(--av-fg); font-size: 12.5px; font-weight: 700; letter-spacing: .02em; line-height: 1; user-select: none;
+}
+.avatar--sm { width: 32px; height: 32px; font-size: 11px; }
+.avatar--xs { width: 26px; height: 26px; font-size: 9.5px; }
+.avatar--lg { width: 38px; height: 38px; font-size: 12px; }
+
+.pot {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: grid; grid-template-columns: minmax(0, 1.24fr) minmax(0, .86fr); gap: 40px;
+  padding: 32px 34px; border-radius: 30px; background: var(--pine); color: #F8F3E8;
+  box-shadow: 0 34px 64px -38px rgba(23, 61, 52, .8);
+}
+.pot::before {
+  content: ""; position: absolute; z-index: -1; top: -20px; right: -10px; width: 48%; height: 130%;
+  background-image: radial-gradient(rgba(255, 255, 255, .13) .8px, transparent .9px);
+  background-size: 15px 15px; opacity: .55; pointer-events: none;
+}
+.pot__main { min-width: 0; display: flex; flex-direction: column; }
+.pot__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pot__label { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .19em; text-transform: uppercase; color: rgba(248, 243, 232, .74); }
+.pot__badge { display: inline-flex; align-items: center; padding: 5px 10px; border: 1px solid rgba(229, 174, 72, .34); border-radius: 999px; color: #F0C777; font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+.pot__total { margin: 10px 0 4px; font-size: clamp(44px, 5.4vw, 68px); font-weight: 600; line-height: 1.04; letter-spacing: -.045em; color: #FFF9EE; font-variant-numeric: tabular-nums lining-nums; overflow-wrap: anywhere; }
+.pot__note { margin: 0; color: rgba(248, 243, 232, .8); font-size: 13px; }
+.pot__breakdown { margin-top: auto; padding-top: 28px; }
+.cat-bar { display: flex; gap: 3px; height: 10px; border-radius: 99px; overflow: hidden; background: rgba(255, 255, 255, .09); }
+.cat-bar__seg { height: 100%; min-width: 4px; border-radius: 99px; transition: width .35s ease; }
+.cat-bar__empty { height: 100%; width: 100%; }
+.cat-legend { display: flex; flex-wrap: wrap; gap: 8px 17px; margin-top: 13px; min-height: 20px; }
+.cat-legend__item { display: inline-flex; align-items: center; gap: 7px; color: rgba(248, 243, 232, .8); font-size: 12px; line-height: 1.4; }
+.cat-legend__dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.cat-legend__item strong { color: #FFF9EE; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cat-legend__empty { color: rgba(248, 243, 232, .6); font-size: 12px; }
+.pot__stats {
+  display: flex; flex-direction: column; justify-content: center; min-width: 0;
+  padding-left: 34px; border-left: 1px solid rgba(248, 243, 232, .15);
+}
+.mini-stat {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label value" "hint value";
+  align-items: center; column-gap: 18px; row-gap: 2px; min-width: 0; padding: 13px 0;
+}
+.mini-stat + .mini-stat { border-top: 1px solid rgba(248, 243, 232, .12); }
+.mini-stat:first-child { padding-top: 0; }
+.mini-stat:last-child { padding-bottom: 0; }
+.mini-stat__label { grid-area: label; margin: 0; color: rgba(248, 243, 232, .68); font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; line-height: 1.35; }
+.mini-stat__value { grid-area: value; margin: 0; color: #FFF9EE; font-size: clamp(25px, 2.3vw, 32px); font-weight: 600; line-height: 1.15; letter-spacing: -.035em; text-align: right; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.mini-stat__hint { grid-area: hint; margin: 0; color: rgba(248, 243, 232, .72); font-size: 11.5px; line-height: 1.4; }
+.mini-stat.is-clear .mini-stat__value { color: #A9DCC5; }
+
+.workspace { display: grid; grid-template-columns: minmax(0, 1.52fr) minmax(320px, .88fr); gap: 24px; align-items: start; margin-top: 26px; }
+.col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.panel { min-width: 0; padding: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow-sm); }
+.panel__head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 14px 16px; margin-bottom: 22px; }
+.panel__head > div:first-child { min-width: 0; flex: 1 1 220px; }
+.panel__kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; color: var(--coral-strong); font-size: 10.5px; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; line-height: 1.4; }
+.panel__title { margin: 0; font-family: var(--font-display); font-size: clamp(27px, 2.8vw, 35px); font-weight: 600; line-height: 1.08; letter-spacing: -.022em; color: var(--ink); }
+.panel__sub { margin: 8px 0 0; max-width: 46ch; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.panel__tools { display: flex; align-items: center; gap: 8px; flex: none; margin-left: auto; }
+.count-badge { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--coral-soft); color: var(--coral-strong); font-size: 10.5px; font-weight: 700; letter-spacing: 0; line-height: 1; font-variant-numeric: tabular-nums; }
+
+.transfer-list { display: flex; flex-direction: column; gap: 10px; }
+.transfer { display: flex; flex-direction: column; gap: 13px; padding: 17px 18px 16px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 20px; }
+.transfer__top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; }
+.transfer__people { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; min-width: 0; }
+.transfer__person { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.transfer__name { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.35; overflow-wrap: anywhere; }
+.transfer__arrow { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--surface); border: 1px solid var(--line); color: var(--coral-strong); flex: none; }
+.transfer__amount { font-size: 24px; font-weight: 700; letter-spacing: -.035em; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; line-height: 1.2; }
+.transfer__bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 12px; padding-top: 12px; border-top: 1px dashed var(--line-strong); }
+.transfer__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-width: 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.transfer__upi { display: inline-flex; align-items: center; gap: 5px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.transfer__warn { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px 6px; color: var(--red); font-weight: 600; }
+.transfer__warn .link-btn { color: var(--red); text-decoration-color: rgba(173, 67, 44, .4); }
+.transfer__warn .link-btn:hover { color: var(--ink); }
+.transfer__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-left: auto; }
+.transfer__actions .btn { min-height: 40px; padding-inline: 14px; font-size: 12.5px; }
+
+.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 34px 20px 32px; border: 1px dashed var(--line-strong); border-radius: 20px; background: var(--surface-2); }
+.empty__icon { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 14px; background: var(--green-soft); color: var(--green); }
+.empty__icon--warm { background: var(--coral-soft); color: var(--coral-strong); }
+.empty__title { margin: 0; font-family: var(--font-display); font-size: 25px; font-weight: 600; line-height: 1.15; letter-spacing: -.018em; color: var(--ink); }
+.empty__text { margin: 7px 0 0; max-width: 38ch; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.empty .btn { margin-top: 18px; }
+
+.payouts { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+.payouts__head { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+.payouts__title { margin: 0; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+.payout { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.payout:last-child { border-bottom: 0; padding-bottom: 0; }
+.payout__icon { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--green-soft); color: var(--green); }
+.payout__text { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+.payout__text strong { color: var(--ink); font-weight: 600; }
+.payout__text small { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.payout .link-btn { flex: none; padding: 6px 4px; }
+
+.day + .day { margin-top: 25px; }
+.day__head { display: flex; align-items: center; gap: 11px; margin-bottom: 2px; }
+.day__date { color: var(--ink-2); font-size: 10.5px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; white-space: nowrap; }
+.day__line { flex: 1; height: 1px; background: var(--line); }
+.day__total { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.expense { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.expense:last-child { border-bottom: 0; padding-bottom: 0; }
+.cat-icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none; background: var(--cat-bg, #ECE9E1); color: var(--cat-fg, #59635E); }
+.expense__body { min-width: 0; }
+.expense__title { margin: 1px 0 0; color: var(--ink); font-size: 15.5px; font-weight: 600; line-height: 1.38; letter-spacing: -.008em; overflow-wrap: anywhere; }
+.expense__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 7px; margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.expense__meta strong { color: var(--ink-2); font-weight: 600; }
+.expense__sep { color: var(--faint); }
+.expense__split { margin: 8px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.65; overflow-wrap: anywhere; }
+.expense__rule { display: inline-block; margin-right: 6px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-size: 10px; font-weight: 700; letter-spacing: .055em; text-transform: uppercase; line-height: 1.5; white-space: normal; }
+.expense__shares { font-variant-numeric: tabular-nums; }
+.expense__side { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: none; }
+.expense__amount { color: var(--ink); font-size: 16.5px; font-weight: 700; letter-spacing: -.02em; line-height: 1.4; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.expense__actions { display: flex; align-items: center; gap: 0; margin-right: -8px; }
+.expense__actions .icon-btn { width: 36px; height: 36px; }
+
+.balance-list, .member-list { display: flex; flex-direction: column; }
+.balance-row { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.balance-row:first-child { padding-top: 0; }
+.balance-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.balance-row__main { flex: 1; min-width: 0; }
+.balance-row__top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.balance-row__name { min-width: 0; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.balance-net { flex: none; font-size: 14.5px; font-weight: 700; letter-spacing: -.012em; line-height: 1.4; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+.balance-net.is-pos { color: var(--green); }
+.balance-net.is-neg { color: var(--red); }
+.balance-net.is-zero { color: var(--muted); }
+.balance-row__sub { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 10px; margin-top: 2px; color: var(--muted); font-size: 11px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.balance-row__figures { white-space: nowrap; }
+.balance-tag { font-size: 9.5px; font-weight: 700; letter-spacing: .075em; text-transform: uppercase; white-space: nowrap; }
+.balance-tag.is-pos { color: var(--green); }
+.balance-tag.is-neg { color: var(--red); }
+.balance-tag.is-zero { color: var(--muted); }
+.panel__foot { display: flex; align-items: center; gap: 7px; margin: 15px 0 0; padding-top: 14px; border-top: 1px dashed var(--line); color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+.member-row { display: flex; align-items: center; gap: 11px; padding: 12px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.member-row:first-child { padding-top: 0; }
+.member-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.member-row__info { flex: 1; min-width: 0; }
+.member-row__name { display: block; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.member-row__upi { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px 5px; max-width: 100%; margin-top: 1px; color: var(--muted); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.member-row__upi-text { overflow-wrap: anywhere; }
+.member-row__upi--missing { color: var(--red); font-weight: 600; }
+.member-row__upi--missing .link-btn { color: var(--red); font-size: 11.5px; text-decoration-color: rgba(173, 67, 44, .4); }
+.member-row__actions { display: flex; align-items: center; gap: 0; flex: none; margin-right: -6px; }
+.member-row__actions .icon-btn { width: 36px; height: 36px; }
+
+.footer { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 30px 4px 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.footer p { display: inline-flex; align-items: center; gap: 7px; margin: 0; }
+
+dialog.modal {
+  width: min(720px, calc(100vw - 28px)); max-width: none; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px);
+  margin: auto; padding: 0; border: 0; border-radius: 26px; background: transparent; color: var(--ink); overflow: visible;
+}
+dialog.modal--small { width: min(490px, calc(100vw - 28px)); }
+dialog.modal::backdrop { background: rgba(12, 27, 22, .56); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+dialog.modal[open] { animation: modal-in .26s cubic-bezier(.2, .8, .2, 1); }
+@keyframes modal-in { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: none; } }
+.modal__card {
+  display: flex; flex-direction: column; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px);
+  overflow: hidden; background: var(--surface); border: 1px solid rgba(255, 255, 255, .55); border-radius: 26px;
+  box-shadow: 0 44px 90px -34px rgba(9, 25, 20, .7);
+}
+.modal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex: none; padding: 24px 26px 17px; border-bottom: 1px solid var(--line); }
+.modal__eyebrow { margin: 0 0 5px; color: var(--coral-strong); font-size: 10.5px; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; }
+.modal__title { margin: 0; font-family: var(--font-display); font-size: clamp(27px, 3vw, 32px); font-weight: 600; line-height: 1.1; letter-spacing: -.022em; }
+.modal__close { margin: -6px -8px 0 0; width: 40px; height: 40px; }
+.modal__body { display: flex; flex-direction: column; gap: 16px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 26px 22px; }
+.modal__body--plain { padding-top: 22px; }
+.modal__foot { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 9px; flex: none; padding: 16px 26px; border-top: 1px solid var(--line); background: #FAF7F0; }
+.modal__foot .btn { min-height: 44px; }
+.modal__foot--between { justify-content: space-between; }
+
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field > label, .field__label { color: var(--ink-2); font-size: 12px; font-weight: 700; letter-spacing: .005em; line-height: 1.4; }
+.field input, .field select {
+  width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 14px;
+  background-color: #FFFEFB; color: var(--ink); font-size: 15px; line-height: 1.4;
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+  appearance: none; -webkit-appearance: none;
+}
+.field input::placeholder { color: #6B7771; opacity: 1; }
+.field input:hover, .field select:hover { border-color: #AA9F8B; }
+.field input:focus, .field select:focus { outline: none; border-color: var(--pine); background-color: #FFFFFF; box-shadow: 0 0 0 4px rgba(23, 61, 52, .13); }
+.field input[aria-invalid="true"], .field select[aria-invalid="true"] { border-color: var(--red); background-color: #FFFBF9; }
+.field input[aria-invalid="true"]:focus, .field select[aria-invalid="true"]:focus { box-shadow: 0 0 0 4px rgba(173, 67, 44, .13); }
+.field select {
+  padding-right: 38px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364716A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 13px center;
+}
+.field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.money-input { position: relative; }
+.money-input > span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 15px; font-weight: 600; pointer-events: none; }
+.money-input input { padding-left: 32px; font-variant-numeric: tabular-nums; }
+input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input[type="date"] { min-width: 0; }
+.field__hint { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+.field__error { margin: 0; color: var(--red); font-size: 11.5px; font-weight: 600; line-height: 1.5; }
+.field__error:empty { display: none; }
+
+.split-box { min-width: 0; margin: 0; padding: 16px 16px 17px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface-2); }
+.split-box legend { padding: 0 7px; margin-left: -7px; color: var(--ink-2); font-size: 12px; font-weight: 700; line-height: 1.4; }
+.segmented { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: #EBE4D6; }
+.segmented--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 190px; max-width: 100%; }
+.segmented label { position: relative; display: block; cursor: pointer; min-width: 0; }
+.segmented input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.segmented span {
+  display: flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 6px; border-radius: 10px;
+  color: #536159; font-size: 12.5px; font-weight: 600; line-height: 1.2; text-align: center; white-space: nowrap;
+  transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.segmented input:checked + span { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(22, 37, 31, .1), 0 5px 12px -7px rgba(22, 37, 31, .3); }
+.segmented input:hover + span { color: var(--ink); }
+.segmented input:focus-visible + span { outline: 2px solid var(--coral); outline-offset: 2px; }
+.split-panel { margin-top: 14px; }
+.split-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px 10px; margin-bottom: 9px; }
+.split-toolbar__summary, .split-toolbar__text { color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+.split-toolbar__summary strong, .split-toolbar__text strong { color: var(--ink-2); font-weight: 700; font-variant-numeric: tabular-nums; }
+.split-toolbar__summary.is-good strong, .split-toolbar__summary.is-good { color: var(--green); }
+.split-toolbar__summary.is-warn { color: var(--coral-strong); }
+.split-toolbar__summary.is-warn strong { color: var(--coral-strong); }
+.split-toolbar__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.mini-btn {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--ink-2); font-size: 11px; font-weight: 600; line-height: 1.2; white-space: nowrap; cursor: pointer;
+  transition: border-color .18s ease, color .18s ease, background-color .18s ease;
+}
+.mini-btn:hover { border-color: var(--pine); color: var(--pine); background: #FFFFFF; }
+.split-mode-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }
+.split-mode-row .split-toolbar__summary { margin-left: auto; text-align: right; }
+.split-help { margin: 9px 0 10px; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+.split-list { display: flex; flex-direction: column; gap: 7px; }
+.split-row {
+  position: relative; display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 48px; padding: 5px 10px;
+  border: 1px solid var(--line); border-radius: 14px; background: #FFFEFB; transition: border-color .18s ease, background-color .18s ease;
+}
+.split-row--check { cursor: pointer; }
+.split-row--check:hover { border-color: var(--line-strong); background: #FFFFFF; }
+.split-row--check:has(.split-check:not(:checked)) .split-row__name,
+.split-row--check:has(.split-check:not(:checked)) .split-row__calc { color: var(--muted); }
+.split-check { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+.checkmark {
+  width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--line-strong); background: var(--surface);
+  display: inline-grid; place-items: center; flex: none; color: transparent; transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.split-check:checked + .checkmark { background: var(--pine); border-color: var(--pine); color: #FFFFFF; }
+.split-check:focus-visible + .checkmark { outline: 2px solid var(--coral); outline-offset: 2px; }
+.split-row__name { flex: 1; min-width: 0; color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+label.split-row__name { cursor: pointer; }
+.split-row__calc { flex: none; min-width: 58px; color: var(--ink-2); font-size: 12px; font-weight: 600; line-height: 1.4; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.split-row__input { position: relative; flex: none; width: 106px; }
+.split-row__input input { width: 100%; height: 38px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 11px; background: #FFFFFF; color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.4; text-align: right; font-variant-numeric: tabular-nums; transition: border-color .18s ease, box-shadow .18s ease; }
+.split-row__input input:focus { outline: none; border-color: var(--pine); box-shadow: 0 0 0 3px rgba(23, 61, 52, .13); }
+.split-row__input input[aria-invalid="true"] { border-color: var(--red); }
+.split-row__input--money input { padding-left: 23px; }
+.split-row__input--pct input { padding-right: 23px; }
+.split-row__affix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 11.5px; font-weight: 600; pointer-events: none; line-height: 1; }
+.split-row__affix--prefix { left: 9px; }
+.split-row__affix--suffix { right: 9px; }
+.split-box > .field__error { margin-top: 10px; }
+
+.confirm__body { padding: 20px 26px 24px; overflow-y: auto; }
+.confirm__body p { margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.68; white-space: pre-line; }
+.confirm__body strong { color: var(--ink); font-weight: 600; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 22px; z-index: 9000; max-width: min(560px, calc(100vw - 28px));
+  display: flex; align-items: center; gap: 13px; padding: 11px 13px 11px 18px; border-radius: 18px;
+  background: var(--ink); color: #FFF9EF; box-shadow: 0 24px 48px -20px rgba(9, 25, 20, .7);
+  font-size: 13px; font-weight: 500; line-height: 1.45;
+  opacity: 0; visibility: hidden; pointer-events: none; transform: translate(-50%, 12px);
+  transition: opacity .22s ease, transform .22s ease, visibility .22s ease;
+}
+.toast.is-visible { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-50%, 0); }
+.toast__text { min-width: 0; overflow-wrap: anywhere; }
+.toast__action {
+  appearance: none; border: 0; background: rgba(255, 255, 255, .12); color: #F6D58C; flex: none;
+  min-height: 34px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.toast__action:hover { background: rgba(255, 255, 255, .2); color: #FFE4A8; }
+.toast:not(:has(.toast__action)) { padding-right: 18px; }
+
+.noscript { margin: 0 0 18px; padding: 14px 16px; border: 1px solid var(--gold); border-radius: 14px; background: var(--gold-soft); color: var(--ink); font-size: 13px; }
+
+@media (max-width: 1060px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .col--side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .pot { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .pot__breakdown { padding-top: 22px; }
+  .pot__stats {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
+    margin-top: 22px; padding: 18px 0 0; border-left: 0; border-top: 1px solid rgba(248, 243, 232, .15);
+  }
+  .mini-stat { display: flex; flex-direction: column; align-items: flex-start; padding: 0 22px; }
+  .mini-stat:first-child { padding-left: 0; }
+  .mini-stat:last-child { padding-right: 0; }
+  .mini-stat + .mini-stat { border-top: 0; border-left: 1px solid rgba(248, 243, 232, .12); }
+  .mini-stat__value { margin-top: 7px; text-align: left; font-size: clamp(25px, 3.6vw, 31px); white-space: normal; }
+  .mini-stat__hint { margin-top: 4px; }
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(200px, 290px); }
+}
+@media (max-width: 820px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding-bottom: 28px; }
+  .hero__art { display: none; }
+  .col--side { grid-template-columns: minmax(0, 1fr); }
+  .mini-stat__value { font-size: clamp(20px, 4vw, 28px); }
+}
+@media (max-width: 640px) {
+  .shell { width: calc(100% - 28px); }
+  .topbar__inner { min-height: 68px; gap: 8px; }
+  .brand { gap: 8px; }
+  .brand__mark { width: 34px; height: 34px; }
+  .brand__name { font-size: 26px; }
+  .brand__tag { font-size: 8px; }
+  #resetSampleBtn { padding: 0; width: 42px; min-height: 42px; }
+  #resetSampleBtn .btn__label { display: none; }
+  #addExpenseBtn { min-height: 42px; padding: 0 15px; }
+  main.shell { padding-block: 26px 44px; }
+  .hero { padding: 4px 2px 24px; }
+  .hero__title { font-size: clamp(44px, 13.5vw, 62px); }
+  .hero__sub { margin-top: 14px; }
+  .pot { padding: 24px 20px 20px; border-radius: 24px; gap: 0; }
+  .pot__total { font-size: clamp(40px, 12.5vw, 56px); }
+  .pot__breakdown { padding-top: 20px; }
+  .pot__stats { margin-top: 18px; padding-top: 15px; }
+  .mini-stat { padding: 0 12px; }
+  .mini-stat:first-child { padding-left: 0; }
+  .mini-stat:last-child { padding-right: 0; }
+  .mini-stat__label { font-size: 9px; letter-spacing: .085em; }
+  .mini-stat__value { margin-top: 6px; font-size: clamp(19px, 5.2vw, 24px); }
+  .mini-stat__hint { margin-top: 3px; font-size: 10.5px; }
+  .workspace { gap: 16px; margin-top: 16px; }
+  .col { gap: 16px; }
+  .panel { padding: 21px 18px 22px; border-radius: 22px; }
+  .panel__head { margin-bottom: 18px; gap: 12px; }
+  .panel__sub { font-size: 12.5px; }
+  .expense { gap: 12px; grid-template-columns: auto minmax(0, 1fr); }
+  .expense__side { grid-column: 2; flex-direction: row; align-items: center; justify-content: space-between; width: 100%; gap: 8px; margin-top: -4px; }
+  .expense__actions { margin-right: -8px; }
+  .expense__actions .icon-btn { width: 40px; height: 40px; }
+  .transfer { padding: 15px 14px 14px; border-radius: 18px; }
+  .transfer__people { gap: 5px 6px; }
+  .transfer__arrow { width: 22px; height: 22px; }
+  .transfer .avatar--sm { width: 28px; height: 28px; font-size: 10px; }
+  .transfer__name { font-size: 13.5px; }
+  .transfer__amount { font-size: 22px; }
+  .transfer__actions { width: 100%; }
+  .transfer__actions .btn { flex: 1 1 auto; min-height: 42px; }
+  .panel__tools { margin-left: auto; }
+  .member-row__actions .icon-btn { width: 40px; height: 40px; }
+  .footer { padding-top: 24px; }
+  dialog.modal, .modal__card { border-radius: 22px; }
+  .modal__head { padding: 20px 18px 15px; }
+  .modal__body { padding: 17px 18px 19px; gap: 14px; }
+  .modal__foot { padding: 14px 18px; }
+  .confirm__body { padding: 18px 18px 22px; }
+  .field-row { gap: 12px; }
+  .field input, .field select { font-size: 16px; }
+  .split-box { padding: 14px 12px 15px; border-radius: 16px; }
+  .split-row { padding: 5px 8px; gap: 7px; min-height: 50px; }
+  .split-row__input { width: 88px; }
+  .split-row__input input { height: 40px; font-size: 13px; }
+  .split-row__calc { min-width: 52px; font-size: 11.5px; }
+  .avatar--xs { width: 24px; height: 24px; font-size: 9px; }
+  .segmented span { min-height: 42px; font-size: 12px; }
+  .toast { bottom: 14px; border-radius: 16px; padding-left: 15px; font-size: 12.5px; }
+}
+@media (max-width: 560px) {
+  .settle .panel__tools { width: 100%; margin-left: 0; }
+  .settle .panel__tools .btn { flex: 1 1 auto; }
+  .field-row { grid-template-columns: minmax(0, 1fr); }
+  .modal__foot .btn { flex: 1 1 120px; }
+  .balance-row__top { gap: 8px; }
+}
+@media (max-width: 345px) {
+  .shell { width: calc(100% - 24px); }
+  .topbar__inner { gap: 4px; }
+  .brand { gap: 7px; }
+  .brand__mark { width: 32px; height: 32px; }
+  .brand__name { font-size: 25px; }
+  .brand__tag { font-size: 7.5px; letter-spacing: .11em; }
+  #resetSampleBtn { width: 38px; min-width: 38px; padding: 0; }
+  #addExpenseBtn { padding: 0 11px; gap: 5px; font-size: 12.5px; }
+  .pot { padding-inline: 16px; }
+  .mini-stat { padding: 0 8px; }
+  .mini-stat:first-child { padding-left: 0; }
+  .mini-stat:last-child { padding-right: 0; }
+  .mini-stat__value { margin-top: 5px; font-size: clamp(18px, 5.4vw, 22px); }
+  .panel { padding-inline: 15px; }
+  .transfer { padding-inline: 11px; }
+  .expense__title { font-size: 14.5px; }
+  .empty { padding-inline: 12px; }
+}
+@media (max-width: 430px) {
+  .topbar__actions { gap: 2px; }
+  #addExpenseBtn { padding: 0 13px; font-size: 13px; }
+  .brand__tag { letter-spacing: .14em; }
+  .pot__badge { font-size: 9px; padding: 4px 8px; }
+  .split-mode-row .segmented--2 { width: 164px; }
+  .split-row__calc { min-width: 48px; }
+  #sharesRows .split-row > .avatar { display: none; }
+  .transfer__actions .btn { padding-inline: 11px; }
+  .expense__side { margin-top: -2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="page-grain" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="shell topbar__inner">
+    <a class="brand" href="#main" aria-label="Safar — split ledger, back to top">
+      <svg class="brand__mark" viewBox="0 0 38 38" aria-hidden="true">
+        <rect width="38" height="38" rx="12" fill="#173D34"></rect>
+        <path d="M9.5 25.5c4.6-10.5 10.4-12.8 19-11.6" fill="none" stroke="#FFF9EF" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="1 5.2"></path>
+        <circle cx="9.5" cy="25.5" r="3.3" fill="#D95C3A"></circle>
+        <circle cx="28.5" cy="13.9" r="3.3" fill="#E5AE48"></circle>
+      </svg>
+      <span class="brand__text">
+        <span class="brand__name">safar</span>
+        <span class="brand__tag">split ledger</span>
+      </span>
+    </a>
+    <div class="topbar__actions">
+      <button type="button" class="btn btn--quiet" id="resetSampleBtn" aria-label="Reset to sample data" title="Reset to sample data">
+        <span class="icon-slot" data-icon="reset" data-icon-size="17"></span>
+        <span class="btn__label">Reset to sample data</span>
+      </button>
+      <button type="button" class="btn btn--primary" id="addExpenseBtn">
+        <span class="icon-slot" data-icon="plus" data-icon-size="17"></span>
+        <span>Add expense</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="shell" id="main" tabindex="-1">
+  <noscript><p class="noscript">Safar needs JavaScript switched on to calculate and save your trip ledger.</p></noscript>
+
+  <section class="hero" aria-labelledby="tripTitle">
+    <div class="hero__copy">
+      <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span><span id="tripMeta">Trip ledger</span></p>
+      <h1 class="hero__title" id="tripTitle">Goa, unhurried.</h1>
+      <p class="hero__sub" id="tripSub">Four friends, one shared purse, zero awkward maths.</p>
+      <div class="hero__people">
+        <div class="avatar-stack" id="heroAvatars" aria-hidden="true"></div>
+        <span class="hero__count" id="heroMembersLabel"></span>
+        <button type="button" class="text-link" id="editTripBtn">
+          <span class="icon-slot" data-icon="edit" data-icon-size="14"></span>
+          <span>Edit trip</span>
+        </button>
+      </div>
+    </div>
+    <div class="hero__art" aria-hidden="true">
+      <svg class="route-svg" viewBox="0 0 380 188">
+        <path class="route-path" d="M24 148 C 88 148 80 76 151 82 C 214 87 228 154 289 112 C 322 89 329 50 356 36"></path>
+        <g style="color:#D95C3A">
+          <circle class="stop-halo" cx="24" cy="148" r="19"></circle>
+          <circle class="stop" cx="24" cy="148" r="9" fill="#D95C3A"></circle>
+          <text x="24" y="176" text-anchor="middle">START</text>
+        </g>
+        <g style="color:#E5AE48">
+          <circle class="stop-halo" cx="151" cy="82" r="17"></circle>
+          <circle class="stop" cx="151" cy="82" r="8" fill="#E5AE48"></circle>
+          <text x="151" y="60" text-anchor="middle">STAY</text>
+        </g>
+        <g style="color:#7DA7C7">
+          <circle class="stop-halo" cx="289" cy="112" r="17"></circle>
+          <circle class="stop" cx="289" cy="112" r="8" fill="#7DA7C7"></circle>
+          <text x="289" y="140" text-anchor="middle">SUNSET</text>
+        </g>
+        <g style="color:#7FA98F">
+          <circle class="stop-halo" cx="356" cy="36" r="16"></circle>
+          <circle class="stop" cx="356" cy="36" r="7.5" fill="#7FA98F"></circle>
+        </g>
+        <path d="M344 26 360 28 356 44" fill="none" stroke="#173D34" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+      <p class="hero__art-caption">One pot, every stop</p>
+    </div>
+  </section>
+
+  <section class="pot" aria-label="Trip summary">
+    <div class="pot__main">
+      <div class="pot__head">
+        <p class="pot__label">Trip pot</p>
+        <span class="pot__badge">INR · ₹</span>
+      </div>
+      <p class="pot__total" id="statTotal">₹0</p>
+      <p class="pot__note" id="statTotalNote">No expenses yet</p>
+      <div class="pot__breakdown">
+        <div class="cat-bar" id="categoryBar" role="img" aria-label="No spending yet"></div>
+        <div class="cat-legend" id="categoryLegend"></div>
+      </div>
+    </div>
+    <div class="pot__stats">
+      <div class="mini-stat">
+        <p class="mini-stat__label">Avg / person</p>
+        <p class="mini-stat__value" id="statAvg">₹0</p>
+        <p class="mini-stat__hint" id="statAvgHint"></p>
+      </div>
+      <div class="mini-stat" id="pendingStat">
+        <p class="mini-stat__label">Still to settle</p>
+        <p class="mini-stat__value" id="statPending">₹0</p>
+        <p class="mini-stat__hint" id="statPendingHint"></p>
+      </div>
+      <div class="mini-stat">
+        <p class="mini-stat__label">Open payouts</p>
+        <p class="mini-stat__value" id="statOpen">0</p>
+        <p class="mini-stat__hint" id="statOpenHint"></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="workspace">
+    <div class="col col--main">
+      <section class="panel settle" aria-labelledby="settleTitle">
+        <div class="panel__head">
+          <div>
+            <p class="panel__kicker">Settle up</p>
+            <h2 class="panel__title" id="settleTitle">Who pays whom</h2>
+            <p class="panel__sub">Fewest transfers to clear the whole trip.</p>
+          </div>
+          <div class="panel__tools">
+            <button type="button" class="btn btn--outline btn--sm" id="copySummaryBtn" title="Copy settlement summary for WhatsApp">
+              <span class="icon-slot" data-icon="copy" data-icon-size="15"></span>
+              <span>Copy settlement summary</span>
+            </button>
+          </div>
+        </div>
+        <div id="settleContent"></div>
+      </section>
+
+      <section class="panel expenses" aria-labelledby="expensesTitle">
+        <div class="panel__head">
+          <div>
+            <p class="panel__kicker">Expense feed <span class="count-badge" id="expenseCount">0</span></p>
+            <h2 class="panel__title" id="expensesTitle">Every rupee, accounted for</h2>
+          </div>
+        </div>
+        <div id="expenseFeed"></div>
+      </section>
+    </div>
+
+    <aside class="col col--side" aria-label="Balances and travellers">
+      <section class="panel balances" aria-labelledby="balancesTitle">
+        <div class="panel__head">
+          <div>
+            <p class="panel__kicker">Balances</p>
+            <h2 class="panel__title" id="balancesTitle">Where everyone stands</h2>
+            <p class="panel__sub">Paid for the trip, minus their fair share.</p>
+          </div>
+        </div>
+        <div class="balance-list" id="balanceList"></div>
+        <p class="panel__foot">
+          <span class="icon-slot" data-icon="info" data-icon-size="14"></span>
+          <span>Net balances include any payouts marked as paid.</span>
+        </p>
+      </section>
+
+      <section class="panel people" aria-labelledby="peopleTitle">
+        <div class="panel__head">
+          <div>
+            <p class="panel__kicker">Travellers</p>
+            <h2 class="panel__title" id="peopleTitle">The group</h2>
+            <p class="panel__sub">Add UPI IDs so payees can get paid in one tap.</p>
+          </div>
+          <div class="panel__tools">
+            <button type="button" class="btn btn--outline btn--sm" id="addMemberBtn">
+              <span class="icon-slot" data-icon="plus" data-icon-size="15"></span>
+              <span>Add</span>
+            </button>
+          </div>
+        </div>
+        <div class="member-list" id="memberList"></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <p><span class="icon-slot" data-icon="lock" data-icon-size="14"></span>Your ledger stays in this browser. Nothing is uploaded.</p>
+    <p>UPI links open your preferred payment app.</p>
+  </footer>
+</main>
+
+<dialog class="modal" id="expenseDialog" aria-labelledby="expenseDialogTitle">
+  <form class="modal__card" id="expenseForm" novalidate>
+    <div class="modal__head">
+      <div>
+        <p class="modal__eyebrow" id="expenseDialogEyebrow">New expense</p>
+        <h2 class="modal__title" id="expenseDialogTitle">Add an expense</h2>
+      </div>
+      <button type="button" class="icon-btn modal__close" data-close-dialog aria-label="Close expense dialog">
+        <span class="icon-slot" data-icon="close" data-icon-size="19"></span>
+      </button>
+    </div>
+    <div class="modal__body">
+      <input type="hidden" id="expenseId" value="">
+      <div class="field">
+        <label for="expenseTitle">What was it for?</label>
+        <input type="text" id="expenseTitle" name="title" maxlength="70" placeholder="e.g. Dinner at Thalassa" autocomplete="off" aria-describedby="err-expenseTitle">
+        <p class="field__error" id="err-expenseTitle"></p>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="expenseAmount">Amount</label>
+          <div class="money-input">
+            <span aria-hidden="true">₹</span>
+            <input type="number" id="expenseAmount" name="amount" min="0.01" max="9999999" step="0.01" inputmode="decimal" placeholder="0" aria-describedby="err-expenseAmount">
+          </div>
+          <p class="field__error" id="err-expenseAmount"></p>
+        </div>
+        <div class="field">
+          <label for="expenseCategory">Category</label>
+          <select id="expenseCategory" name="category" aria-describedby="err-expenseCategory">
+            <option value="Stay">Stay</option>
+            <option value="Food">Food</option>
+            <option value="Transit">Transit</option>
+            <option value="Activities">Activities</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Other">Other</option>
+          </select>
+          <p class="field__error" id="err-expenseCategory"></p>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="expensePayer">Paid by</label>
+          <select id="expensePayer" name="payer" aria-describedby="err-expensePayer"></select>
+          <p class="field__error" id="err-expensePayer"></p>
+        </div>
+        <div class="field">
+          <label for="expenseDate">Date</label>
+          <input type="date" id="expenseDate" name="date" aria-describedby="err-expenseDate">
+          <p class="field__error" id="err-expenseDate"></p>
+        </div>
+      </div>
+
+      <fieldset class="split-box" aria-describedby="err-split">
+        <legend>How should it be split?</legend>
+        <div class="segmented">
+          <label>
+            <input type="radio" name="splitType" value="equal" checked>
+            <span>Equal</span>
+          </label>
+          <label>
+            <input type="radio" name="splitType" value="exact">
+            <span>Exact ₹</span>
+          </label>
+          <label>
+            <input type="radio" name="splitType" value="shares">
+            <span>Shares / %</span>
+          </label>
+        </div>
+
+        <div class="split-panel" id="equalPanel">
+          <div class="split-toolbar">
+            <span class="split-toolbar__summary" id="equalSummary"></span>
+            <div class="split-toolbar__actions">
+              <button type="button" class="mini-btn" id="equalAllBtn">Everyone</button>
+              <button type="button" class="mini-btn" id="equalNoneBtn">Clear</button>
+            </div>
+          </div>
+          <div class="split-list" id="equalRows"></div>
+        </div>
+
+        <div class="split-panel" id="exactPanel" hidden>
+          <div class="split-toolbar">
+            <span class="split-toolbar__summary" id="exactSummary"></span>
+            <div class="split-toolbar__actions">
+              <button type="button" class="mini-btn" id="exactDistributeBtn">Distribute equally</button>
+              <button type="button" class="mini-btn" id="exactClearBtn">Clear</button>
+            </div>
+          </div>
+          <div class="split-list" id="exactRows"></div>
+        </div>
+
+        <div class="split-panel" id="sharesPanel" hidden>
+          <div class="split-mode-row">
+            <div class="segmented segmented--2" role="radiogroup" aria-label="Custom split style">
+              <label>
+                <input type="radio" name="shareMode" value="shares" checked>
+                <span>Shares</span>
+              </label>
+              <label>
+                <input type="radio" name="shareMode" value="percent">
+                <span>Percent %</span>
+              </label>
+            </div>
+            <span class="split-toolbar__summary" id="sharesSummary"></span>
+          </div>
+          <p class="split-help" id="sharesHelp">Give each person a weight — 2 means twice the share of 1.</p>
+          <div class="split-list" id="sharesRows"></div>
+        </div>
+        <p class="field__error" id="err-split" role="alert"></p>
+      </fieldset>
+    </div>
+    <div class="modal__foot">
+      <button type="button" class="btn btn--ghost" data-close-dialog>Cancel</button>
+      <button type="submit" class="btn btn--primary" id="expenseSubmitBtn">Save expense</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal modal--small" id="memberDialog" aria-labelledby="memberDialogTitle">
+  <form class="modal__card" id="memberForm" novalidate>
+    <div class="modal__head">
+      <div>
+        <p class="modal__eyebrow" id="memberDialogEyebrow">New traveller</p>
+        <h2 class="modal__title" id="memberDialogTitle">Add a traveller</h2>
+      </div>
+      <button type="button" class="icon-btn modal__close" data-close-dialog aria-label="Close traveller dialog">
+        <span class="icon-slot" data-icon="close" data-icon-size="19"></span>
+      </button>
+    </div>
+    <div class="modal__body">
+      <input type="hidden" id="memberId" value="">
+      <div class="field">
+        <label for="memberName">Name</label>
+        <input type="text" id="memberName" name="name" maxlength="40" placeholder="e.g. Meera Iyer" autocomplete="off" aria-describedby="err-memberName">
+        <p class="field__error" id="err-memberName"></p>
+      </div>
+      <div class="field">
+        <label for="memberUpi">UPI ID <span style="font-weight:500;color:var(--muted)">(optional)</span></label>
+        <input type="text" id="memberUpi" name="upi" maxlength="80" placeholder="name@okaxis" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="memberUpiHint err-memberUpi">
+        <p class="field__hint" id="memberUpiHint">Needed so others can pay them in one tap. You can add it later.</p>
+        <p class="field__error" id="err-memberUpi"></p>
+      </div>
+    </div>
+    <div class="modal__foot">
+      <button type="button" class="btn btn--ghost" data-close-dialog>Cancel</button>
+      <button type="submit" class="btn btn--primary" id="memberSubmitBtn">Save traveller</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal modal--small" id="tripDialog" aria-labelledby="tripDialogTitle">
+  <form class="modal__card" id="tripForm" novalidate>
+    <div class="modal__head">
+      <div>
+        <p class="modal__eyebrow">Trip details</p>
+        <h2 class="modal__title" id="tripDialogTitle">Edit trip</h2>
+      </div>
+      <button type="button" class="icon-btn modal__close" data-close-dialog aria-label="Close trip dialog">
+        <span class="icon-slot" data-icon="close" data-icon-size="19"></span>
+      </button>
+    </div>
+    <div class="modal__body">
+      <div class="field">
+        <label for="tripName">Trip name</label>
+        <input type="text" id="tripName" name="name" maxlength="48" placeholder="e.g. Goa, unhurried." autocomplete="off" aria-describedby="err-tripName">
+        <p class="field__error" id="err-tripName"></p>
+      </div>
+      <div class="field">
+        <label for="tripDestination">Destination</label>
+        <input type="text" id="tripDestination" name="destination" maxlength="32" placeholder="e.g. Goa" autocomplete="off" aria-describedby="err-tripDestination">
+        <p class="field__error" id="err-tripDestination"></p>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="tripStart">Start date</label>
+          <input type="date" id="tripStart" name="start" aria-describedby="err-tripStart">
+          <p class="field__error" id="err-tripStart"></p>
+        </div>
+        <div class="field">
+          <label for="tripEnd">End date</label>
+          <input type="date" id="tripEnd" name="end" aria-describedby="err-tripEnd">
+          <p class="field__error" id="err-tripEnd"></p>
+        </div>
+      </div>
+    </div>
+    <div class="modal__foot">
+      <button type="button" class="btn btn--ghost" data-close-dialog>Cancel</button>
+      <button type="submit" class="btn btn--primary" id="tripSubmitBtn">Save trip</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal modal--small" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmBody">
+  <div class="modal__card">
+    <div class="modal__head">
+      <div>
+        <p class="modal__eyebrow" id="confirmEyebrow">One moment</p>
+        <h2 class="modal__title" id="confirmTitle">Are you sure?</h2>
+      </div>
+      <button type="button" class="icon-btn modal__close" id="confirmClose" aria-label="Close dialog">
+        <span class="icon-slot" data-icon="close" data-icon-size="19"></span>
+      </button>
+    </div>
+    <div class="confirm__body" id="confirmBody"></div>
+    <div class="modal__foot">
+      <button type="button" class="btn btn--ghost" id="confirmCancel">Cancel</button>
+      <button type="button" class="btn btn--danger" id="confirmOk">Confirm</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+(() => {
+'use strict';
+
+const STORAGE_KEY = 'safar.trip-ledger.v1';
+const MAX_AMOUNT_PAISE = 999999900;
+const MAX_SHARE_WEIGHT = 10000;
+const UPI_REGEX = /^[a-z0-9][a-z0-9._-]{1,}@[a-z]{2,}$/;
+const EXACT_SOLVER_LIMIT = 13;
+
+const CATEGORY_META = {
+  Stay: { label: 'Stay', icon: 'bed', bg: '#E3EEE5', fg: '#2E6B4D', color: '#7FA98F' },
+  Food: { label: 'Food', icon: 'food', bg: '#FBE5DA', fg: '#B44927', color: '#E88B69' },
+  Transit: { label: 'Transit', icon: 'car', bg: '#E3EEF7', fg: '#2D6187', color: '#7DA7C7' },
+  Activities: { label: 'Activities', icon: 'ticket', bg: '#F7ECD3', fg: '#8A5F14', color: '#E4B155' },
+  Shopping: { label: 'Shopping', icon: 'bag', bg: '#EFE5F5', fg: '#6C458C', color: '#B596C9' },
+  Other: { label: 'Other', icon: 'dots', bg: '#ECE9E1', fg: '#59635E', color: '#B8B1A2' }
+};
+const CATEGORY_IDS = Object.keys(CATEGORY_META);
+const AVATAR_PALETTE = [
+  { bg: '#F6D9CD', fg: '#8B3A25' },
+  { bg: '#DDE7D7', fg: '#2F5940' },
+  { bg: '#F5E4BE', fg: '#7A5714' },
+  { bg: '#D8E5EF', fg: '#2A5473' },
+  { bg: '#E8DDF0', fg: '#5E3E7A' },
+  { bg: '#EADFD2', fg: '#6B4D31' },
+  { bg: '#D9ECEA', fg: '#1F5D57' },
+  { bg: '#F2DDE4', fg: '#7C3551' }
+];
+
+const ICONS = {
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  check: '<path d="m5 12.6 4.2 4.2L19 7.2"/>',
+  arrowRight: '<path d="M4 12h15"/><path d="m13 6 6 6-6 6"/>',
+  arrowUpRight: '<path d="M7 17 17 7"/><path d="M8 7h9v9"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15h-.5A1.5 1.5 0 0 1 3 13.5v-8A2.5 2.5 0 0 1 5.5 3h8A1.5 1.5 0 0 1 15 4.5V5"/>',
+  edit: '<path d="M4 20h4.5L19 9.5 14.5 5 4 15.5V20Z"/><path d="m12.5 7 4.5 4.5"/>',
+  trash: '<path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="m6.5 7 .8 12.5h9.4L17.5 7"/><path d="M10 11v5M14 11v5"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  reset: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4 9.5"/><path d="M4 4.5v5h5"/>',
+  users: '<path d="M16 20v-1.7a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"/><circle cx="9" cy="7" r="4"/><path d="M22 20v-1.7a4 4 0 0 0-3-3.85"/><path d="M16 3.15a4 4 0 0 1 0 7.7"/>',
+  alert: '<path d="M10.3 4.3 2.8 17.2A2 2 0 0 0 4.5 20h15a2 2 0 0 0 1.7-2.8L13.7 4.3a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4.5"/><path d="M12 17h.01"/>',
+  checkCircle: '<circle cx="12" cy="12" r="9"/><path d="m8 12.2 2.6 2.6 5.5-5.7"/>',
+  receipt: '<path d="M6 3h12v18l-2.2-1.5L13.7 21 12 19.5 10.3 21 8.2 19.5 6 21V3Z"/><path d="M9 8h6M9 12h6M9 16h3.5"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 14.5v2"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  bed: '<path d="M3 18V7"/><path d="M3 15h18v3"/><path d="M21 15v-2.5a2.5 2.5 0 0 0-2.5-2.5H11v5"/><circle cx="7" cy="11.5" r="1.8"/>',
+  food: '<path d="M7 3v7M5 3v4a2 2 0 0 0 4 0V3M7 10v11"/><path d="M16 21V3c2.2 1.4 3.2 4.3 3.2 7.5 0 2.2-1.2 3.5-3.2 3.7V21"/>',
+  car: '<path d="M4 17v-4.2l2.2-4.4A2 2 0 0 1 8 7.2h8a2 2 0 0 1 1.8 1.2L20 12.8V17"/><path d="M4 13h16"/><path d="M4 17h16"/><circle cx="7.5" cy="17" r="1.8" fill="#FFFCF6"/><circle cx="16.5" cy="17" r="1.8" fill="#FFFCF6"/>',
+  ticket: '<path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V4H3v4Z"/><path d="M15 4v16" stroke-dasharray="2 3"/>',
+  bag: '<path d="M5.5 8.5h13L19.5 20h-15L5.5 8.5Z"/><path d="M9 8.5V6.5a3 3 0 0 1 6 0v2"/>',
+  dots: '<circle cx="6" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.2" fill="currentColor" stroke="none"/>'
+};
+
+function icon(name, size = 18) {
+  const body = ICONS[name] || '';
+  return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+}
+
+function hydrateIcons(root = document) {
+  root.querySelectorAll('[data-icon]').forEach((node) => {
+    const size = Number(node.dataset.iconSize) || 18;
+    node.innerHTML = icon(node.dataset.icon, size);
+    node.removeAttribute('data-icon');
+  });
+}
+
+const $ = (id) => document.getElementById(id);
+const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+const cloneState = (value) => JSON.parse(JSON.stringify(value));
+const uid = (prefix) => `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
+function formatINR(paise) {
+  const value = Math.round(Number(paise) || 0);
+  const abs = Math.abs(value);
+  const formatter = abs % 100 === 0 ? new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 0 }) : new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `${value < 0 ? '-' : ''}${formatter.format(abs / 100)}`;
+}
+
+function formatSignedINR(paise) {
+  if (paise > 0) return `+${formatINR(paise)}`;
+  if (paise < 0) return `-${formatINR(-paise)}`;
+  return formatINR(0);
+}
+
+function formatRupeeInput(paise) {
+  if (paise % 100 === 0) return String(paise / 100);
+  return (paise / 100).toFixed(2);
+}
+
+function formatWeight(value) {
+  if (!Number.isFinite(value)) return '0';
+  return new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(value);
+}
+
+function pad2(value) { return String(value).padStart(2, '0'); }
+function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+
+function isValidISODate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  if (y < 1900) return false;
+  const dt = new Date(y, m - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+}
+
+function parseISODate(value) {
+  const [y, m, d] = value.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function formatDateRange(startISO, endISO) {
+  const a = parseISODate(startISO);
+  const b = parseISODate(endISO);
+  if (a.getTime() === b.getTime()) return `${a.getDate()} ${MONTHS[a.getMonth()]} ${a.getFullYear()}`;
+  if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()) return `${a.getDate()}–${b.getDate()} ${MONTHS[b.getMonth()]} ${b.getFullYear()}`;
+  if (a.getFullYear() === b.getFullYear()) return `${a.getDate()} ${MONTHS[a.getMonth()]} – ${b.getDate()} ${MONTHS[b.getMonth()]} ${b.getFullYear()}`;
+  return `${a.getDate()} ${MONTHS[a.getMonth()]} ${a.getFullYear()} – ${b.getDate()} ${MONTHS[b.getMonth()]} ${b.getFullYear()}`;
+}
+
+function formatFeedDate(iso) {
+  const d = parseISODate(iso);
+  return `${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function formatPaidAt(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(d).replace(/\b(am|pm)\b/i, (m) => m.toLowerCase());
+}
+
+function tripDayCount(startISO, endISO) {
+  const a = parseISODate(startISO);
+  const b = parseISODate(endISO);
+  return Math.max(1, Math.round((b - a) / 86400000) + 1);
+}
+
+function amountStringToPaise(value, allowZero = false) {
+  const raw = String(value ?? '').trim().replace(/,/g, '');
+  if (!/^\d+(\.\d{1,2})?$/.test(raw)) return null;
+  const paise = Math.round(Number(raw) * 100);
+  if (!Number.isFinite(paise)) return null;
+  if (paise < 0 || (!allowZero && paise === 0)) return null;
+  return paise;
+}
+
+function numberWord(n) {
+  const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+  return n >= 0 && n < words.length ? words[n] : String(n);
+}
+
+function initials(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function avatarHtml(member, index, extraClass = '') {
+  const tone = AVATAR_PALETTE[index % AVATAR_PALETTE.length];
+  return `<span class="avatar ${extraClass}" style="--av-bg:${tone.bg};--av-fg:${tone.fg}" aria-hidden="true">${escapeHtml(initials(member.name))}</span>`;
+}
+
+function categoryIconHtml(category, size = 20) {
+  const meta = CATEGORY_META[category] || CATEGORY_META.Other;
+  return `<span class="cat-icon" style="--cat-bg:${meta.bg};--cat-fg:${meta.fg}" aria-hidden="true">${icon(meta.icon, size)}</span>`;
+}
+
+function buildUpiLink(upi, name, amountPaise, note) {
+  const parts = [
+    ['pa', upi],
+    ['pn', name],
+    ['am', (amountPaise / 100).toFixed(2)],
+    ['cu', 'INR'],
+    ['tn', note]
+  ];
+  return `upi://pay?${parts.map(([key, val]) => `${key}=${encodeURIComponent(String(val)).replace(/%40/g, '@')}`).join('&')}`;
+}
+
+function allocateProportional(total, entries) {
+  const list = entries.filter((entry) => Number(entry.weight) > 0);
+  if (!list.length || total <= 0) return [];
+  const sum = list.reduce((acc, entry) => acc + entry.weight, 0);
+  const parts = list.map((entry, index) => {
+    const exact = (total * entry.weight) / sum;
+    const base = Math.floor(exact + 1e-7);
+    return { key: entry.key, amount: base, frac: exact - base, index };
+  });
+  let remaining = total - parts.reduce((acc, part) => acc + part.amount, 0);
+  const ranked = parts.slice().sort((a, b) => (b.frac - a.frac) || (a.index - b.index));
+  let cursor = 0;
+  while (remaining > 0 && ranked.length) {
+    ranked[cursor % ranked.length].amount += 1;
+    remaining -= 1;
+    cursor += 1;
+  }
+  return parts.map((part) => [part.key, part.amount]);
+}
+
+function computeShares(expense) {
+  const shares = {};
+  if (!expense || !expense.split) return shares;
+  const split = expense.split;
+  if (split.type === 'equal') {
+    const ids = Array.from(new Set(split.participantIds || []));
+    if (!ids.length) return shares;
+    const base = Math.floor(expense.amountPaise / ids.length);
+    let remainder = expense.amountPaise - base * ids.length;
+    ids.forEach((id) => {
+      shares[id] = base + (remainder > 0 ? 1 : 0);
+      if (remainder > 0) remainder -= 1;
+    });
+  } else if (split.type === 'exact') {
+    Object.entries(split.values || {}).forEach(([id, paise]) => {
+      if (paise > 0) shares[id] = paise;
+    });
+  } else if (split.type === 'shares') {
+    const entries = Object.entries(split.values || {}).filter(([, weight]) => weight > 0).map(([key, weight]) => ({ key, weight }));
+    allocateProportional(expense.amountPaise, entries).forEach(([id, paise]) => { shares[id] = paise; });
+  }
+  return shares;
+}
+
+function computeBalances() {
+  const balances = new Map();
+  state.members.forEach((member) => balances.set(member.id, { paid: 0, share: 0, net: 0 }));
+  state.expenses.forEach((expense) => {
+    const payer = balances.get(expense.paidBy);
+    if (!payer) return;
+    payer.paid += expense.amountPaise;
+    payer.net += expense.amountPaise;
+    const shares = computeShares(expense);
+    Object.entries(shares).forEach(([id, paise]) => {
+      const entry = balances.get(id);
+      if (!entry) return;
+      entry.share += paise;
+      entry.net -= paise;
+    });
+  });
+  state.settlements.forEach((settlement) => {
+    const from = balances.get(settlement.from);
+    const to = balances.get(settlement.to);
+    if (from) from.net += settlement.amountPaise;
+    if (to) to.net -= settlement.amountPaise;
+  });
+  return balances;
+}
+
+function greedySettle(entries) {
+  const creditors = entries.filter((entry) => entry.amount > 0).map((entry) => ({ id: entry.id, amount: entry.amount })).sort((a, b) => b.amount - a.amount);
+  const debtors = entries.filter((entry) => entry.amount < 0).map((entry) => ({ id: entry.id, amount: -entry.amount })).sort((a, b) => b.amount - a.amount);
+  const transfers = [];
+  let i = 0;
+  let j = 0;
+  while (i < debtors.length && j < creditors.length) {
+    const pay = Math.min(debtors[i].amount, creditors[j].amount);
+    if (pay > 0) transfers.push({ from: debtors[i].id, to: creditors[j].id, amountPaise: pay });
+    debtors[i].amount -= pay;
+    creditors[j].amount -= pay;
+    if (debtors[i].amount === 0) i += 1;
+    if (creditors[j].amount === 0) j += 1;
+  }
+  return transfers;
+}
+
+function exactSettle(entries) {
+  const n = entries.length;
+  const amounts = entries.map((entry) => entry.amount);
+  const ids = entries.map((entry) => entry.id);
+  let best = null;
+  let bestLen = Infinity;
+  let steps = 0;
+  let aborted = false;
+  const seen = new Map();
+  const path = [];
+  const limit = 500000;
+
+  function dfs(depth) {
+    steps += 1;
+    if (steps > limit) { aborted = true; return; }
+    let i = -1;
+    for (let k = 0; k < n; k += 1) {
+      if (amounts[k] !== 0) { i = k; break; }
+    }
+    if (i === -1) {
+      if (path.length < bestLen) {
+        bestLen = path.length;
+        best = path.map((item) => ({ from: item.from, to: item.to, amountPaise: item.amountPaise }));
+      }
+      return;
+    }
+    if (depth + 1 >= bestLen) return;
+    const key = amounts.filter((value) => value !== 0).sort((a, b) => a - b).join(',');
+    const previous = seen.get(key);
+    if (previous !== undefined && previous <= depth) return;
+    seen.set(key, depth);
+
+    const a = amounts[i];
+    const tried = new Set();
+    for (let j = 0; j < n; j += 1) {
+      if (j === i || amounts[j] === 0) continue;
+      if ((a > 0) === (amounts[j] > 0)) continue;
+      const b = amounts[j];
+      if (tried.has(b)) continue;
+      tried.add(b);
+      const transfer = Math.min(Math.abs(a), Math.abs(b));
+      let record;
+      if (a > 0) {
+        record = { from: ids[j], to: ids[i], amountPaise: transfer };
+        amounts[i] -= transfer;
+        amounts[j] += transfer;
+      } else {
+        record = { from: ids[i], to: ids[j], amountPaise: transfer };
+        amounts[i] += transfer;
+        amounts[j] -= transfer;
+      }
+      path.push(record);
+      dfs(depth + 1);
+      path.pop();
+      if (a > 0) {
+        amounts[i] += transfer;
+        amounts[j] -= transfer;
+      } else {
+        amounts[i] -= transfer;
+        amounts[j] += transfer;
+      }
+      if (aborted) return;
+    }
+  }
+
+  dfs(0);
+  return best;
+}
+
+function simplifyDebts(balances) {
+  const entries = [];
+  balances.forEach((entry, id) => {
+    if (entry.net !== 0) entries.push({ id, amount: entry.net });
+  });
+  if (!entries.length) return [];
+  const sorted = entries.slice().sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
+  const greedy = greedySettle(sorted);
+  if (sorted.length > EXACT_SOLVER_LIMIT) return greedy;
+  const optimal = exactSettle(sorted);
+  if (optimal && optimal.length < greedy.length) return optimal;
+  return greedy;
+}
+
+function createSampleState() {
+  const all = ['m_aarav', 'm_diya', 'm_kabir', 'm_isha'];
+  return {
+    version: 1,
+    trip: {
+      name: 'Goa, unhurried.',
+      destination: 'Goa',
+      startDate: '2026-12-04',
+      endDate: '2026-12-06'
+    },
+    members: [
+      { id: 'm_aarav', name: 'Aarav Sharma', upi: 'aarav@okaxis' },
+      { id: 'm_diya', name: 'Diya Patel', upi: 'diya.patel@okhdfcbank' },
+      { id: 'm_kabir', name: 'Kabir Mehta', upi: 'kabir.mehta@ybl' },
+      { id: 'm_isha', name: 'Isha Nair', upi: 'isha.nair@okicici' }
+    ],
+    expenses: [
+      { id: 'e_villa', title: 'Beach villa · 2 nights', amountPaise: 1860000, paidBy: 'm_aarav', category: 'Stay', date: '2026-12-04', createdAt: 1, split: { type: 'equal', participantIds: all.slice() } },
+      { id: 'e_cab', title: 'Airport cab to Panaji', amountPaise: 248000, paidBy: 'm_kabir', category: 'Transit', date: '2026-12-04', createdAt: 2, split: { type: 'equal', participantIds: all.slice() } },
+      { id: 'e_ritz', title: 'Dinner at Ritz Classic', amountPaise: 432000, paidBy: 'm_diya', category: 'Food', date: '2026-12-04', createdAt: 3, split: { type: 'shares', mode: 'shares', values: { m_aarav: 2, m_diya: 1, m_kabir: 2, m_isha: 1 } } },
+      { id: 'e_scuba', title: 'Scuba lesson at Grande Island', amountPaise: 600000, paidBy: 'm_isha', category: 'Activities', date: '2026-12-05', createdAt: 4, split: { type: 'exact', values: { m_aarav: 200000, m_diya: 150000, m_kabir: 150000, m_isha: 100000 } } },
+      { id: 'e_scooters', title: 'Scooters for the day', amountPaise: 180000, paidBy: 'm_aarav', category: 'Transit', date: '2026-12-05', createdAt: 5, split: { type: 'equal', participantIds: all.slice() } },
+      { id: 'e_breakfast', title: 'Breakfast at Café Chocolatti', amountPaise: 176000, paidBy: 'm_kabir', category: 'Food', date: '2026-12-05', createdAt: 6, split: { type: 'equal', participantIds: all.slice() } },
+      { id: 'e_cruise', title: 'Sunset cruise on the Mandovi', amountPaise: 520000, paidBy: 'm_diya', category: 'Activities', date: '2026-12-05', createdAt: 7, split: { type: 'equal', participantIds: all.slice() } },
+      { id: 'e_thalassa', title: 'Thalassa dinner', amountPaise: 600000, paidBy: 'm_isha', category: 'Food', date: '2026-12-06', createdAt: 8, split: { type: 'shares', mode: 'shares', values: { m_aarav: 1, m_diya: 2, m_kabir: 2, m_isha: 1 } } }
+    ],
+    settlements: []
+  };
+}
+
+function normalizeState(raw) {
+  if (!raw || typeof raw !== 'object' || !raw.trip || typeof raw.trip !== 'object') return null;
+  if (!Array.isArray(raw.members) || !Array.isArray(raw.expenses)) return null;
+  const members = [];
+  const seenMembers = new Set();
+  raw.members.forEach((member) => {
+    if (!member || typeof member.id !== 'string' || typeof member.name !== 'string') return;
+    const id = member.id.trim();
+    const name = member.name.trim().replace(/\s+/g, ' ').slice(0, 40);
+    if (!id || !name || seenMembers.has(id)) return;
+    seenMembers.add(id);
+    let upi = typeof member.upi === 'string' ? member.upi.trim().toLowerCase() : '';
+    if (!UPI_REGEX.test(upi)) upi = '';
+    members.push({ id, name, upi });
+  });
+  if (!members.length) return null;
+  const memberIds = new Set(members.map((member) => member.id));
+
+  const startDate = isValidISODate(raw.trip.startDate) ? raw.trip.startDate : todayISO();
+  let endDate = isValidISODate(raw.trip.endDate) ? raw.trip.endDate : startDate;
+  if (endDate < startDate) endDate = startDate;
+  const trip = {
+    name: String(raw.trip.name || '').trim().slice(0, 48) || 'Our trip',
+    destination: String(raw.trip.destination || '').trim().slice(0, 32) || 'Somewhere good',
+    startDate,
+    endDate
+  };
+
+  const expenses = [];
+  const seenExpenses = new Set();
+  raw.expenses.forEach((expense) => {
+    if (!expense || typeof expense !== 'object') return;
+    if (typeof expense.id !== 'string' || seenExpenses.has(expense.id)) return;
+    if (!memberIds.has(expense.paidBy)) return;
+    if (!Number.isInteger(expense.amountPaise) || expense.amountPaise <= 0 || expense.amountPaise > MAX_AMOUNT_PAISE) return;
+    if (!expense.split || typeof expense.split !== 'object') return;
+    let split = null;
+    if (expense.split.type === 'equal' && Array.isArray(expense.split.participantIds)) {
+      const ids = expense.split.participantIds.filter((id, index, arr) => memberIds.has(id) && arr.indexOf(id) === index);
+      if (ids.length) split = { type: 'equal', participantIds: ids };
+    } else if (expense.split.type === 'exact' && expense.split.values && typeof expense.split.values === 'object') {
+      const values = {};
+      let sum = 0;
+      let valid = true;
+      Object.entries(expense.split.values).forEach(([id, paise]) => {
+        if (!memberIds.has(id)) return;
+        if (!Number.isInteger(paise) || paise < 0) { valid = false; return; }
+        if (paise > 0) { values[id] = paise; sum += paise; }
+      });
+      if (valid && sum === expense.amountPaise) split = { type: 'exact', values };
+    } else if (expense.split.type === 'shares' && expense.split.values && typeof expense.split.values === 'object') {
+      const values = {};
+      let total = 0;
+      let valid = true;
+      Object.entries(expense.split.values).forEach(([id, weight]) => {
+        if (!memberIds.has(id)) return;
+        if (typeof weight !== 'number' || !Number.isFinite(weight) || weight < 0 || weight > MAX_SHARE_WEIGHT) { valid = false; return; }
+        if (weight > 0) { values[id] = weight; total += weight; }
+      });
+      const mode = expense.split.mode === 'percent' ? 'percent' : 'shares';
+      if (valid && total > 0 && (mode !== 'percent' || Math.abs(total - 100) <= 0.011)) split = { type: 'shares', mode, values };
+    }
+    if (!split) return;
+    seenExpenses.add(expense.id);
+    expenses.push({
+      id: expense.id,
+      title: String(expense.title || '').trim().slice(0, 70) || 'Untitled expense',
+      amountPaise: expense.amountPaise,
+      paidBy: expense.paidBy,
+      category: CATEGORY_IDS.includes(expense.category) ? expense.category : 'Other',
+      date: isValidISODate(expense.date) ? expense.date : todayISO(),
+      createdAt: Number.isFinite(expense.createdAt) ? expense.createdAt : 0,
+      split
+    });
+  });
+
+  const settlements = [];
+  const seenSettlements = new Set();
+  if (Array.isArray(raw.settlements)) {
+    raw.settlements.forEach((settlement) => {
+      if (!settlement || typeof settlement !== 'object') return;
+      if (typeof settlement.id !== 'string' || seenSettlements.has(settlement.id)) return;
+      if (!memberIds.has(settlement.from) || !memberIds.has(settlement.to) || settlement.from === settlement.to) return;
+      if (!Number.isInteger(settlement.amountPaise) || settlement.amountPaise <= 0) return;
+      seenSettlements.add(settlement.id);
+      settlements.push({
+        id: settlement.id,
+        from: settlement.from,
+        to: settlement.to,
+        amountPaise: settlement.amountPaise,
+        paidAt: typeof settlement.paidAt === 'string' && !Number.isNaN(Date.parse(settlement.paidAt)) ? settlement.paidAt : new Date().toISOString()
+      });
+    });
+  }
+
+  return { version: 1, trip, members, expenses, settlements };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createSampleState();
+    return normalizeState(JSON.parse(raw)) || createSampleState();
+  } catch (error) {
+    return createSampleState();
+  }
+}
+
+let state = loadState();
+let storageWarned = false;
+
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  } catch (error) {
+    if (!storageWarned) {
+      storageWarned = true;
+      showToast('Saving is unavailable in this browser. Changes will last for this session only.', { duration: 5200 });
+    }
+    return false;
+  }
+}
+
+function memberById(id) { return state.members.find((member) => member.id === id) || null; }
+function memberIndex(id) { return state.members.findIndex((member) => member.id === id); }
+
+function renderAll() {
+  renderHero();
+  renderSummary();
+  renderSettlements();
+  renderExpenses();
+  renderBalances();
+  renderMembers();
+  const addBtn = $('addExpenseBtn');
+  addBtn.disabled = state.members.length === 0;
+}
+
+function renderHero() {
+  const { trip, members } = state;
+  const days = tripDayCount(trip.startDate, trip.endDate);
+  $('tripMeta').textContent = `${trip.destination} · ${formatDateRange(trip.startDate, trip.endDate)} · ${days} ${days === 1 ? 'day' : 'days'}`;
+  $('tripTitle').textContent = trip.name;
+  $('tripSub').textContent = members.length <= 1
+    ? 'One traveller, one shared purse, zero awkward maths.'
+    : `${numberWord(members.length)} friends, one shared purse, zero awkward maths.`;
+  const shown = members.slice(0, 5);
+  let avatars = shown.map((member, index) => avatarHtml(member, index, 'avatar--lg')).join('');
+  if (members.length > shown.length) avatars += `<span class="avatar avatar--lg avatar-stack__more" aria-hidden="true">+${members.length - shown.length}</span>`;
+  $('heroAvatars').innerHTML = avatars;
+  $('heroMembersLabel').textContent = `${members.length} ${members.length === 1 ? 'traveller' : 'travellers'}`;
+}
+
+function renderSummary() {
+  const total = state.expenses.reduce((sum, expense) => sum + expense.amountPaise, 0);
+  const balances = computeBalances();
+  const suggestions = simplifyDebts(balances);
+  const pending = suggestions.reduce((sum, transfer) => sum + transfer.amountPaise, 0);
+  const days = tripDayCount(state.trip.startDate, state.trip.endDate);
+  const expenseCount = state.expenses.length;
+  const memberCount = state.members.length;
+
+  $('statTotal').textContent = formatINR(total);
+  $('statTotalNote').textContent = expenseCount
+    ? `Across ${expenseCount} ${expenseCount === 1 ? 'expense' : 'expenses'} · ${days} ${days === 1 ? 'day' : 'days'}`
+    : `No expenses yet · ${days} ${days === 1 ? 'day' : 'days'}`;
+
+  $('statAvg').textContent = formatINR(memberCount ? Math.round(total / memberCount) : 0);
+  $('statAvgHint').textContent = memberCount ? `Across ${memberCount} ${memberCount === 1 ? 'traveller' : 'travellers'}` : 'No travellers yet';
+
+  $('statPending').textContent = formatINR(pending);
+  const debtorCount = Array.from(balances.values()).filter((entry) => entry.net < 0).length;
+  $('pendingStat').classList.toggle('is-clear', pending === 0);
+  $('statPendingHint').textContent = pending === 0
+    ? (expenseCount ? 'All square' : 'Nothing to settle')
+    : `${debtorCount} ${debtorCount === 1 ? 'person owes' : 'people owe'}`;
+
+  $('statOpen').textContent = String(suggestions.length);
+  $('statOpenHint').textContent = suggestions.length === 0 ? 'Nothing pending' : 'Fewest transfers';
+
+  const byCategory = {};
+  state.expenses.forEach((expense) => {
+    byCategory[expense.category] = (byCategory[expense.category] || 0) + expense.amountPaise;
+  });
+  const categoryRows = CATEGORY_IDS.map((id) => ({ id, amount: byCategory[id] || 0, meta: CATEGORY_META[id] }))
+    .filter((row) => row.amount > 0)
+    .sort((a, b) => b.amount - a.amount);
+  const bar = $('categoryBar');
+  const legend = $('categoryLegend');
+  if (!categoryRows.length) {
+    bar.innerHTML = '<div class="cat-bar__empty"></div>';
+    bar.setAttribute('aria-label', 'No spending yet');
+    legend.innerHTML = '<span class="cat-legend__empty">Category split will appear here.</span>';
+    return;
+  }
+  bar.innerHTML = categoryRows.map((row) => `<span class="cat-bar__seg" style="width:${(row.amount * 100 / total).toFixed(3)}%;background:${row.meta.color}"></span>`).join('');
+  bar.setAttribute('aria-label', `Spending by category: ${categoryRows.map((row) => `${row.meta.label} ${Math.round(row.amount * 100 / total)} percent`).join(', ')}`);
+  legend.innerHTML = categoryRows.map((row) => {
+    const share = row.amount * 100 / total;
+    const label = share >= 1 ? `${Math.round(share)}%` : '<1%';
+    return `<span class="cat-legend__item"><span class="cat-legend__dot" style="background:${row.meta.color}"></span><span>${escapeHtml(row.meta.label)} <strong>${label}</strong></span></span>`;
+  }).join('');
+}
+
+function emptyStateHtml(options) {
+  return `<div class="empty">
+    <span class="empty__icon ${options.tone === 'warm' ? 'empty__icon--warm' : ''}" aria-hidden="true">${icon(options.icon || 'receipt', 24)}</span>
+    <h3 class="empty__title">${escapeHtml(options.title)}</h3>
+    <p class="empty__text">${escapeHtml(options.text)}</p>
+    ${options.buttonLabel ? `<button type="button" class="btn btn--primary btn--sm" data-action="${options.buttonAction || 'open-add-expense'}">${icon('plus', 16)}<span>${escapeHtml(options.buttonLabel)}</span></button>` : ''}
+  </div>`;
+}
+
+function renderSettlements() {
+  const balances = computeBalances();
+  const suggestions = simplifyDebts(balances);
+  const copyBtn = $('copySummaryBtn');
+  copyBtn.disabled = state.expenses.length === 0;
+
+  let html = '';
+  if (!state.expenses.length) {
+    html += emptyStateHtml({
+      title: 'Nothing to settle yet',
+      text: 'Add the first trip expense and Safar will work out the fewest payouts needed to square everyone up.',
+      icon: 'receipt',
+      tone: 'warm',
+      buttonLabel: 'Add first expense'
+    });
+  } else if (!suggestions.length) {
+    html += emptyStateHtml({
+      title: state.members.length === 1 ? 'Solo trip, all square' : 'All square',
+      text: 'No payouts are pending. Every expense has been accounted for, and the group is settled.',
+      icon: 'checkCircle'
+    });
+  } else {
+    html += '<div class="transfer-list">';
+    suggestions.forEach((transfer) => {
+      const fromMember = memberById(transfer.from);
+      const toMember = memberById(transfer.to);
+      if (!fromMember || !toMember) return;
+      const fromIndex = memberIndex(fromMember.id);
+      const toIndex = memberIndex(toMember.id);
+      const hasUpi = Boolean(toMember.upi);
+      const note = `Settle up - ${state.trip.name}`;
+      const link = hasUpi ? buildUpiLink(toMember.upi, toMember.name, transfer.amountPaise, note) : '';
+      const payControl = hasUpi
+        ? `<a class="btn btn--upi btn--sm" href="${escapeHtml(link)}" aria-label="Pay ${escapeHtml(toMember.name)} ${formatINR(transfer.amountPaise)} via UPI">${icon('arrowUpRight', 15)}<span>Pay via UPI</span></a>`
+        : `<button type="button" class="btn btn--upi btn--sm" disabled title="Add a UPI ID for ${escapeHtml(toMember.name)} first">${icon('arrowUpRight', 15)}<span>Pay via UPI</span></button>`;
+      const meta = hasUpi
+        ? `<span class="transfer__upi">${icon('checkCircle', 13)}<span>UPI · ${escapeHtml(toMember.upi)}</span></span>`
+        : `<span class="transfer__warn">${icon('alert', 14)}<span>${escapeHtml(toMember.name)} hasn't added a UPI ID.</span><button type="button" class="link-btn" data-action="edit-member" data-id="${escapeHtml(toMember.id)}" aria-label="Add UPI ID for ${escapeHtml(toMember.name)}">Add UPI ID</button></span>`;
+      html += `<article class="transfer" aria-label="${escapeHtml(fromMember.name)} pays ${escapeHtml(toMember.name)} ${formatINR(transfer.amountPaise)}">
+        <div class="transfer__top">
+          <div class="transfer__people">
+            ${avatarHtml(fromMember, fromIndex, 'avatar--sm')}
+            <span class="transfer__name">${escapeHtml(fromMember.name)}</span>
+            <span class="transfer__arrow" aria-hidden="true">${icon('arrowRight', 13)}</span>
+            ${avatarHtml(toMember, toIndex, 'avatar--sm')}
+            <span class="transfer__name">${escapeHtml(toMember.name)}</span>
+          </div>
+          <div class="transfer__amount">${formatINR(transfer.amountPaise)}</div>
+        </div>
+        <div class="transfer__bottom">
+          <div class="transfer__meta">${meta}</div>
+          <div class="transfer__actions">
+            ${payControl}
+            <button type="button" class="btn btn--soft btn--sm" data-action="mark-paid" data-from="${escapeHtml(fromMember.id)}" data-to="${escapeHtml(toMember.id)}" data-amount="${transfer.amountPaise}" aria-label="Mark ${escapeHtml(fromMember.name)} paying ${escapeHtml(toMember.name)} ${formatINR(transfer.amountPaise)} as paid">${icon('check', 15)}<span>Mark as paid</span></button>
+          </div>
+        </div>
+      </article>`;
+    });
+    html += '</div>';
+  }
+
+  if (state.settlements.length) {
+    const sortedSettlements = state.settlements.slice().sort((a, b) => (Date.parse(b.paidAt) || 0) - (Date.parse(a.paidAt) || 0));
+    html += `<div class="payouts">
+      <div class="payouts__head"><h3 class="payouts__title">Recorded payouts</h3><span class="count-badge">${state.settlements.length}</span></div>
+      ${sortedSettlements.map((settlement) => {
+        const fromMember = memberById(settlement.from);
+        const toMember = memberById(settlement.to);
+        if (!fromMember || !toMember) return '';
+        return `<div class="payout">
+          <span class="payout__icon" aria-hidden="true">${icon('check', 15)}</span>
+          <div class="payout__text"><strong>${escapeHtml(fromMember.name)}</strong> paid <strong>${escapeHtml(toMember.name)}</strong> ${formatINR(settlement.amountPaise)}<small>${formatPaidAt(settlement.paidAt)}</small></div>
+          <button type="button" class="link-btn" data-action="undo-settlement" data-id="${escapeHtml(settlement.id)}" aria-label="Undo payout from ${escapeHtml(fromMember.name)} to ${escapeHtml(toMember.name)}">Undo</button>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+  $('settleContent').innerHTML = html;
+}
+
+function splitRuleLabel(expense) {
+  const split = expense.split;
+  if (split.type === 'equal') return 'Equal split';
+  if (split.type === 'exact') return 'Exact amounts';
+  return split.mode === 'percent' ? 'Custom %' : 'Custom shares';
+}
+
+function expenseSharesHtml(expense) {
+  const shares = computeShares(expense);
+  const split = expense.split;
+  const rows = [];
+  state.members.forEach((member) => {
+    const amount = shares[member.id] || 0;
+    const weight = split.type === 'shares' ? split.values[member.id] : 0;
+    const included = split.type === 'equal'
+      ? split.participantIds.includes(member.id)
+      : split.type === 'shares'
+        ? weight > 0
+        : amount > 0;
+    if (!included) return;
+    let suffix = '';
+    if (split.type === 'shares' && weight > 0) {
+      suffix = split.mode === 'percent' ? ` (${formatWeight(weight)}%)` : ` (${formatWeight(weight)})`;
+    }
+    rows.push(`${escapeHtml(member.name)} ${formatINR(amount)}${suffix}`);
+  });
+  return rows.join(' · ');
+}
+
+function renderExpenses() {
+  const count = state.expenses.length;
+  $('expenseCount').textContent = String(count);
+  const feed = $('expenseFeed');
+  if (!count) {
+    feed.innerHTML = emptyStateHtml({
+      title: 'A clean slate',
+      text: 'No expenses yet. Add stays, meals, cabs or activities — each one gets split your way.',
+      icon: 'receipt',
+      tone: 'warm',
+      buttonLabel: 'Add your first expense'
+    });
+    return;
+  }
+
+  const sorted = state.expenses.slice().sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0) || b.id.localeCompare(a.id));
+  const groups = [];
+  sorted.forEach((expense) => {
+    const last = groups[groups.length - 1];
+    if (last && last.date === expense.date) last.items.push(expense);
+    else groups.push({ date: expense.date, items: [expense] });
+  });
+
+  feed.innerHTML = groups.map((group) => {
+    const dayTotal = group.items.reduce((sum, expense) => sum + expense.amountPaise, 0);
+    const itemsHtml = group.items.map((expense) => {
+      const payer = memberById(expense.paidBy);
+      if (!payer) return '';
+      const meta = CATEGORY_META[expense.category] || CATEGORY_META.Other;
+      const sharesText = expenseSharesHtml(expense);
+      return `<article class="expense" aria-label="${escapeHtml(expense.title)}">
+        ${categoryIconHtml(expense.category, 20)}
+        <div class="expense__body">
+          <h3 class="expense__title">${escapeHtml(expense.title)}</h3>
+          <p class="expense__meta"><span>Paid by <strong>${escapeHtml(payer.name)}</strong></span><span class="expense__sep" aria-hidden="true">·</span><span>${escapeHtml(meta.label)}</span></p>
+          <p class="expense__split"><span class="expense__rule">${escapeHtml(splitRuleLabel(expense))}</span><span class="expense__shares">${sharesText || 'No shares'}</span></p>
+        </div>
+        <div class="expense__side">
+          <span class="expense__amount">${formatINR(expense.amountPaise)}</span>
+          <div class="expense__actions">
+            <button type="button" class="icon-btn" data-action="edit-expense" data-id="${escapeHtml(expense.id)}" aria-label="Edit ${escapeHtml(expense.title)}" title="Edit expense">${icon('edit', 17)}</button>
+            <button type="button" class="icon-btn icon-btn--danger" data-action="delete-expense" data-id="${escapeHtml(expense.id)}" aria-label="Delete ${escapeHtml(expense.title)}" title="Delete expense">${icon('trash', 17)}</button>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+    return `<section class="day" aria-label="${escapeHtml(formatFeedDate(group.date))}">
+      <div class="day__head">
+        <span class="day__date">${escapeHtml(formatFeedDate(group.date))}</span>
+        <span class="day__line" aria-hidden="true"></span>
+        <span class="day__total" aria-label="Day total ${formatINR(dayTotal)}">${formatINR(dayTotal)}</span>
+      </div>
+      <div class="day__list">${itemsHtml}</div>
+    </section>`;
+  }).join('');
+}
+
+function renderBalances() {
+  const balances = computeBalances();
+  const root = $('balanceList');
+  if (!state.members.length) {
+    root.innerHTML = emptyStateHtml({ title: 'No travellers yet', text: 'Add someone to start tracking balances.', icon: 'users', buttonAction: 'open-add-member', buttonLabel: 'Add traveller' });
+    return;
+  }
+  root.innerHTML = state.members.map((member, index) => {
+    const entry = balances.get(member.id) || { paid: 0, share: 0, net: 0 };
+    const tone = entry.net > 0 ? 'is-pos' : entry.net < 0 ? 'is-neg' : 'is-zero';
+    const tag = entry.net > 0 ? 'gets back' : entry.net < 0 ? 'owes' : 'settled';
+    return `<div class="balance-row">
+      ${avatarHtml(member, index)}
+      <div class="balance-row__main">
+        <div class="balance-row__top">
+          <span class="balance-row__name">${escapeHtml(member.name)}</span>
+          <span class="balance-net ${tone}">${formatSignedINR(entry.net)}</span>
+        </div>
+        <div class="balance-row__sub">
+          <span class="balance-row__figures">Paid ${formatINR(entry.paid)} · Share ${formatINR(entry.share)}</span>
+          <span class="balance-tag ${tone}">${tag}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderMembers() {
+  const root = $('memberList');
+  if (!state.members.length) {
+    root.innerHTML = emptyStateHtml({ title: 'No travellers yet', text: 'Add a traveller to start splitting expenses.', icon: 'users', buttonAction: 'open-add-member', buttonLabel: 'Add traveller' });
+    return;
+  }
+  root.innerHTML = state.members.map((member, index) => {
+    const upiHtml = member.upi
+      ? `<span class="member-row__upi"><span class="member-row__upi-text">${escapeHtml(member.upi)}</span></span>`
+      : `<span class="member-row__upi member-row__upi--missing">${icon('alert', 13)}<span>No UPI ID</span><button type="button" class="link-btn" data-action="edit-member" data-id="${escapeHtml(member.id)}" aria-label="Add UPI ID for ${escapeHtml(member.name)}">Add</button></span>`;
+    return `<div class="member-row">
+      ${avatarHtml(member, index)}
+      <div class="member-row__info">
+        <span class="member-row__name">${escapeHtml(member.name)}</span>
+        ${upiHtml}
+      </div>
+      <div class="member-row__actions">
+        <button type="button" class="icon-btn" data-action="edit-member" data-id="${escapeHtml(member.id)}" aria-label="Edit ${escapeHtml(member.name)}" title="Edit traveller">${icon('edit', 17)}</button>
+        <button type="button" class="icon-btn icon-btn--danger" data-action="remove-member" data-id="${escapeHtml(member.id)}" aria-label="Remove ${escapeHtml(member.name)}" title="Remove traveller">${icon('trash', 17)}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+let editingExpenseId = null;
+let confirmResolve = null;
+let toastTimer = null;
+
+function hideToast() {
+  const toast = $('toast');
+  if (!toast) return;
+  toast.classList.remove('is-visible');
+  if (toastTimer) {
+    clearTimeout(toastTimer);
+    toastTimer = null;
+  }
+}
+
+function showToast(message, options = {}) {
+  const toast = $('toast');
+  if (!toast) return;
+  if (toastTimer) clearTimeout(toastTimer);
+  toast.innerHTML = '';
+  const text = document.createElement('span');
+  text.className = 'toast__text';
+  text.textContent = message;
+  toast.appendChild(text);
+  if (options.actionLabel && typeof options.onAction === 'function') {
+    const action = document.createElement('button');
+    action.type = 'button';
+    action.className = 'toast__action';
+    action.textContent = options.actionLabel;
+    action.addEventListener('click', () => {
+      hideToast();
+      options.onAction();
+    }, { once: true });
+    toast.appendChild(action);
+  }
+  toast.classList.add('is-visible');
+  const duration = options.duration || (options.actionLabel ? 7000 : 3800);
+  toastTimer = setTimeout(hideToast, duration);
+}
+
+function restoreSnapshot(snapshot) {
+  state = snapshot;
+  persist();
+  renderAll();
+}
+
+function setFieldMessage(inputId, errorId, message) {
+  const error = $(errorId);
+  const input = $(inputId);
+  if (error) error.textContent = message || '';
+  if (input) {
+    if (message) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+}
+
+function setErrorMessage(errorId, message) {
+  const error = $(errorId);
+  if (error) error.textContent = message || '';
+}
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (error) {
+    void error;
+  }
+  const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0;';
+  document.body.appendChild(area);
+  area.focus();
+  area.select();
+  area.setSelectionRange(0, text.length);
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch (error) {
+    ok = false;
+  }
+  area.remove();
+  if (previousFocus && previousFocus.isConnected) previousFocus.focus();
+  return ok;
+}
+
+function askConfirm(options) {
+  return new Promise((resolve) => {
+    confirmResolve = resolve;
+    $('confirmEyebrow').textContent = options.eyebrow || 'One moment';
+    $('confirmTitle').textContent = options.title || 'Are you sure?';
+    $('confirmBody').textContent = options.body || '';
+    const ok = $('confirmOk');
+    ok.textContent = options.confirmLabel || 'Confirm';
+    ok.className = `btn ${options.tone === 'danger' ? 'btn--danger' : 'btn--primary'}`;
+    const dialog = $('confirmDialog');
+    dialog.returnValue = '';
+    dialog.showModal();
+    $('confirmCancel').focus();
+  });
+}
+
+function buildSettlementSummary() {
+  const balances = computeBalances();
+  const suggestions = simplifyDebts(balances);
+  const total = state.expenses.reduce((sum, expense) => sum + expense.amountPaise, 0);
+  const pending = suggestions.reduce((sum, transfer) => sum + transfer.amountPaise, 0);
+  const travellers = state.members.length;
+  const header = `*${state.trip.name}* — settle-up\n${formatDateRange(state.trip.startDate, state.trip.endDate)} · ${travellers} ${travellers === 1 ? 'traveller' : 'travellers'} · Pot ${formatINR(total)}`;
+  if (!state.expenses.length) return `${header}\n\nNo expenses have been added yet.`;
+  if (!suggestions.length) return `${header}\n\nAll settled up. No pending payouts.`;
+  const lines = suggestions.map((transfer, index) => {
+    const fromMember = memberById(transfer.from);
+    const toMember = memberById(transfer.to);
+    if (!fromMember || !toMember) return '';
+    const upiLine = toMember.upi ? `UPI: ${toMember.upi}` : 'UPI: not added yet — ask them for their UPI ID';
+    return `${index + 1}. ${fromMember.name} → ${toMember.name}: ${formatINR(transfer.amountPaise)}\n   ${upiLine}`;
+  }).filter(Boolean);
+  return `${header}\n\n${lines.join('\n')}\n\nStill to settle: ${formatINR(pending)} in ${suggestions.length} ${suggestions.length === 1 ? 'payout' : 'payouts'}.`;
+}
+
+function recordSettlement(fromId, toId, amountPaise) {
+  if (!memberById(fromId) || !memberById(toId) || fromId === toId) return;
+  if (!Number.isInteger(amountPaise) || amountPaise <= 0) return;
+  const fromMember = memberById(fromId);
+  const toMember = memberById(toId);
+  const settlement = { id: uid('s'), from: fromId, to: toId, amountPaise, paidAt: new Date().toISOString() };
+  state.settlements.push(settlement);
+  persist();
+  renderAll();
+  showToast(`Marked as paid: ${fromMember.name} paid ${toMember.name} ${formatINR(amountPaise)}.`, {
+    actionLabel: 'Undo',
+    duration: 7000,
+    onAction: () => undoPayout(settlement.id, 'Payout undone. The transfer is back on the list.')
+  });
+}
+
+function undoPayout(settlementId, message = 'Payout undone. The transfer is back on the list.') {
+  if (!state.settlements.some((settlement) => settlement.id === settlementId)) return;
+  state.settlements = state.settlements.filter((settlement) => settlement.id !== settlementId);
+  persist();
+  renderAll();
+  showToast(message);
+}
+
+function cascadeRemoveMember(memberId) {
+  state.members = state.members.filter((member) => member.id !== memberId);
+  const remainingIds = new Set(state.members.map((member) => member.id));
+  state.settlements = state.settlements.filter((settlement) => settlement.from !== memberId && settlement.to !== memberId);
+  const nextExpenses = [];
+  state.expenses.forEach((expense) => {
+    if (expense.paidBy === memberId) return;
+    const split = expense.split;
+    if (split.type === 'equal') {
+      let ids = split.participantIds.filter((id) => remainingIds.has(id));
+      if (!ids.length) ids = [expense.paidBy];
+      nextExpenses.push({ ...expense, split: { type: 'equal', participantIds: ids } });
+    } else if (split.type === 'exact') {
+      const weights = Object.entries(split.values)
+        .filter(([id, paise]) => remainingIds.has(id) && paise > 0)
+        .map(([key, weight]) => ({ key, weight }));
+      if (!weights.length) {
+        nextExpenses.push({ ...expense, split: { type: 'exact', values: { [expense.paidBy]: expense.amountPaise } } });
+      } else {
+        const values = {};
+        allocateProportional(expense.amountPaise, weights).forEach(([id, paise]) => {
+          if (paise > 0) values[id] = paise;
+        });
+        nextExpenses.push({ ...expense, split: { type: 'exact', values } });
+      }
+    } else if (split.type === 'shares') {
+      const entries = Object.entries(split.values).filter(([id, weight]) => remainingIds.has(id) && weight > 0);
+      if (!entries.length) {
+        nextExpenses.push({ ...expense, split: { type: 'shares', mode: 'shares', values: { [expense.paidBy]: 1 } } });
+      } else if (split.mode === 'percent') {
+        const values = {};
+        allocateProportional(10000, entries.map(([key, weight]) => ({ key, weight }))).forEach(([id, hundredths]) => {
+          if (hundredths > 0) values[id] = hundredths / 100;
+        });
+        nextExpenses.push({ ...expense, split: { type: 'shares', mode: 'percent', values } });
+      } else {
+        nextExpenses.push({ ...expense, split: { type: 'shares', mode: 'shares', values: Object.fromEntries(entries) } });
+      }
+    } else {
+      nextExpenses.push(expense);
+    }
+  });
+  state.expenses = nextExpenses;
+}
+
+async function resetToSample() {
+  const confirmed = await askConfirm({
+    eyebrow: 'Start fresh',
+    title: 'Reset to sample data?',
+    body: 'This replaces the current trip, travellers, expenses and recorded payouts with the original four-person Goa sample.\n\nYou can undo straight after.',
+    confirmLabel: 'Reset trip',
+    tone: 'danger'
+  });
+  if (!confirmed) return;
+  const snapshot = cloneState(state);
+  state = createSampleState();
+  persist();
+  renderAll();
+  showToast('Sample trip restored.', {
+    actionLabel: 'Undo',
+    duration: 8000,
+    onAction: () => {
+      restoreSnapshot(snapshot);
+      showToast('Your previous trip is back.');
+    }
+  });
+}
+
+async function requestDeleteExpense(expenseId) {
+  const expense = state.expenses.find((item) => item.id === expenseId);
+  if (!expense) return;
+  const payer = memberById(expense.paidBy);
+  const confirmed = await askConfirm({
+    eyebrow: 'Delete expense',
+    title: `Delete “${expense.title}”?`,
+    body: `${formatINR(expense.amountPaise)}${payer ? ` paid by ${payer.name}` : ''} will be removed from the ledger, and everyone's balances will be recalculated.\n\nYou can undo straight after.`,
+    confirmLabel: 'Delete expense',
+    tone: 'danger'
+  });
+  if (!confirmed) return;
+  const snapshot = cloneState(state);
+  state.expenses = state.expenses.filter((item) => item.id !== expenseId);
+  persist();
+  renderAll();
+  showToast('Expense deleted.', {
+    actionLabel: 'Undo',
+    duration: 8000,
+    onAction: () => {
+      restoreSnapshot(snapshot);
+      showToast('Expense restored.');
+    }
+  });
+}
+
+async function requestRemoveMember(memberId) {
+  const member = memberById(memberId);
+  if (!member) return;
+  if (state.members.length <= 1) {
+    showToast('A trip needs at least one traveller.', { duration: 3600 });
+    return;
+  }
+  const paidCount = state.expenses.filter((expense) => expense.paidBy === memberId).length;
+  const sharedCount = state.expenses.filter((expense) => {
+    if (expense.paidBy === memberId) return false;
+    const shares = computeShares(expense);
+    return Object.prototype.hasOwnProperty.call(shares, memberId);
+  }).length;
+  const payoutCount = state.settlements.filter((settlement) => settlement.from === memberId || settlement.to === memberId).length;
+  if (paidCount + sharedCount + payoutCount > 0) {
+    const remaining = state.members.length - 1;
+    const lines = [`Removing ${member.name} will:`];
+    if (paidCount) lines.push(`• delete the ${paidCount} expense${paidCount === 1 ? '' : 's'} they paid`);
+    if (sharedCount) lines.push(`• recalculate ${sharedCount} other shared expense${sharedCount === 1 ? '' : 's'} across the remaining ${remaining} traveller${remaining === 1 ? '' : 's'}`);
+    if (payoutCount) lines.push(`• erase ${payoutCount} recorded payout${payoutCount === 1 ? '' : 's'} involving them`);
+    lines.push('Balances will update to match. You can undo straight after.');
+    const confirmed = await askConfirm({
+      eyebrow: 'Remove traveller',
+      title: `Remove ${member.name}?`,
+      body: lines.join('\n'),
+      confirmLabel: 'Remove traveller',
+      tone: 'danger'
+    });
+    if (!confirmed) return;
+  }
+  const snapshot = cloneState(state);
+  const name = member.name;
+  cascadeRemoveMember(memberId);
+  persist();
+  renderAll();
+  showToast(`${name} removed from the trip.`, {
+    actionLabel: 'Undo',
+    duration: 8000,
+    onAction: () => {
+      restoreSnapshot(snapshot);
+      showToast('Traveller restored.');
+    }
+  });
+}
+
+function defaultExpenseDate() {
+  const today = todayISO();
+  const { startDate, endDate } = state.trip;
+  return today >= startDate && today <= endDate ? today : (endDate || startDate || today);
+}
+
+function populatePayerOptions(selectedId) {
+  const select = $('expensePayer');
+  select.innerHTML = state.members.map((member) => `<option value="${escapeHtml(member.id)}">${escapeHtml(member.name)}</option>`).join('');
+  if (selectedId && memberById(selectedId)) select.value = selectedId;
+  else if (state.members.length) select.value = state.members[0].id;
+}
+
+function equalRowsHtml(selectedIds) {
+  return state.members.map((member, index) => {
+    const id = escapeHtml(member.id);
+    const checked = selectedIds.has(member.id) ? 'checked' : '';
+    return `<label class="split-row split-row--check">
+      <input type="checkbox" class="split-check" data-member-id="${id}" ${checked}>
+      <span class="checkmark" aria-hidden="true">${icon('check', 13)}</span>
+      ${avatarHtml(member, index, 'avatar--xs')}
+      <span class="split-row__name">${escapeHtml(member.name)}</span>
+      <span class="split-row__calc" data-calc-member="${id}" aria-hidden="true">—</span>
+    </label>`;
+  }).join('');
+}
+
+function valueRowsHtml(kind, values, mode) {
+  return state.members.map((member, index) => {
+    const id = escapeHtml(member.id);
+    const inputId = `${kind}-input-${index}`;
+    let value = '';
+    let inputClass = 'split-row__input';
+    let affix = '';
+    let ariaLabel = '';
+    if (kind === 'exact') {
+      const paise = values ? values[member.id] : null;
+      value = paise ? formatRupeeInput(paise) : '';
+      inputClass += ' split-row__input--money';
+      affix = '<span class="split-row__affix split-row__affix--prefix" aria-hidden="true">₹</span>';
+      ariaLabel = `Exact amount for ${member.name}`;
+    } else {
+      const weight = values ? values[member.id] : null;
+      value = weight != null ? formatWeight(weight) : '';
+      if (mode === 'percent') {
+        inputClass += ' split-row__input--pct';
+        affix = '<span class="split-row__affix split-row__affix--suffix" aria-hidden="true">%</span>';
+        ariaLabel = `Percentage for ${member.name}`;
+      } else {
+        ariaLabel = `Share weight for ${member.name}`;
+      }
+    }
+    return `<div class="split-row">
+      ${avatarHtml(member, index, 'avatar--xs')}
+      <label class="split-row__name" for="${inputId}">${escapeHtml(member.name)}</label>
+      <span class="${inputClass}">
+        ${affix}
+        <input id="${inputId}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" value="${escapeHtml(value)}" data-split-input="${kind}" data-member-id="${id}" aria-label="${escapeHtml(ariaLabel)}">
+      </span>
+      ${kind === 'shares' ? `<span class="split-row__calc" data-calc-member="${id}" aria-hidden="true">—</span>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function defaultShareValues() {
+  const values = {};
+  state.members.forEach((member) => { values[member.id] = 1; });
+  return values;
+}
+
+function equalPercentValues() {
+  const values = {};
+  const count = state.members.length;
+  if (!count) return values;
+  const units = 10000;
+  const base = Math.floor(units / count);
+  let remainder = units - base * count;
+  state.members.forEach((member) => {
+    const share = base + (remainder > 0 ? 1 : 0);
+    if (remainder > 0) remainder -= 1;
+    values[member.id] = share / 100;
+  });
+  return values;
+}
+
+function currentShareMode() {
+  const checked = document.querySelector('input[name="shareMode"]:checked');
+  return checked ? checked.value : 'shares';
+}
+
+function currentSplitType() {
+  const checked = document.querySelector('input[name="splitType"]:checked');
+  return checked ? checked.value : 'equal';
+}
+
+function markSplitInputs(invalid) {
+  $$('#exactRows [data-split-input], #sharesRows [data-split-input]').forEach((input) => {
+    if (invalid) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  });
+}
+
+function clearExpenseErrors() {
+  setFieldMessage('expenseTitle', 'err-expenseTitle', '');
+  setFieldMessage('expenseAmount', 'err-expenseAmount', '');
+  setFieldMessage('expenseCategory', 'err-expenseCategory', '');
+  setFieldMessage('expensePayer', 'err-expensePayer', '');
+  setFieldMessage('expenseDate', 'err-expenseDate', '');
+  setErrorMessage('err-split', '');
+  markSplitInputs(false);
+  $$('#equalRows .split-check').forEach((input) => input.removeAttribute('aria-invalid'));
+}
+
+function previewAmountPaise() {
+  const value = $('expenseAmount').value;
+  if (String(value).trim() === '') return 0;
+  const paise = amountStringToPaise(value, true);
+  return paise === null || paise > MAX_AMOUNT_PAISE ? 0 : paise;
+}
+
+function weightInputToNumber(value, blankAsZero = true) {
+  const raw = String(value ?? '').trim();
+  if (raw === '') return blankAsZero ? 0 : null;
+  if (!/^\d+(\.\d{1,2})?$/.test(raw)) return null;
+  const number = Number(raw);
+  if (!Number.isFinite(number) || number < 0) return null;
+  return number;
+}
+
+function distributeExactEqually() {
+  const amount = previewAmountPaise();
+  if (!amount) {
+    setErrorMessage('err-split', 'Enter a valid amount above, then distribute it.');
+    $('expenseAmount').focus();
+    return;
+  }
+  const allocations = allocateProportional(amount, state.members.map((member) => ({ key: member.id, weight: 1 })));
+  const byMember = new Map(allocations);
+  $$('#exactRows [data-split-input="exact"]').forEach((input) => {
+    const paise = byMember.get(input.dataset.memberId) || 0;
+    input.value = paise > 0 ? formatRupeeInput(paise) : '';
+    input.removeAttribute('aria-invalid');
+  });
+  setErrorMessage('err-split', '');
+  updateExpensePreviews();
+}
+
+function updateSharesCopy(mode) {
+  $('sharesHelp').textContent = mode === 'percent'
+    ? 'Enter each person’s percentage. The total must come to exactly 100%.'
+    : 'Give each person a weight — 2 means twice the share of 1.';
+}
+
+function updateExpensePreviews() {
+  const amount = previewAmountPaise();
+  const splitType = currentSplitType();
+
+  const equalChecks = $$('#equalRows .split-check');
+  const checked = equalChecks.filter((input) => input.checked);
+  const count = checked.length;
+  const equalShares = {};
+  if (amount > 0 && count > 0) {
+    const base = Math.floor(amount / count);
+    let remainder = amount - base * count;
+    checked.forEach((input) => {
+      equalShares[input.dataset.memberId] = base + (remainder > 0 ? 1 : 0);
+      if (remainder > 0) remainder -= 1;
+    });
+  }
+  equalChecks.forEach((input) => {
+    const calc = input.closest('.split-row').querySelector('.split-row__calc');
+    if (calc) calc.textContent = input.checked && amount > 0 ? formatINR(equalShares[input.dataset.memberId]) : '—';
+  });
+  const equalSummary = $('equalSummary');
+  if (!count) {
+    equalSummary.textContent = 'Choose at least one person';
+  } else if (!amount) {
+    equalSummary.textContent = `${count} ${count === 1 ? 'person' : 'people'} selected`;
+  } else {
+    const unique = new Set(Object.values(equalShares));
+    if (unique.size === 1) equalSummary.innerHTML = `<strong>${formatINR(equalShares[checked[0].dataset.memberId])}</strong> each · ${count} ${count === 1 ? 'person' : 'people'}`;
+    else equalSummary.innerHTML = `<strong>${formatINR(amount)}</strong> across ${count} people`;
+  }
+
+  if (splitType === 'exact') {
+    const inputs = $$('#exactRows [data-split-input="exact"]');
+    let sum = 0;
+    inputs.forEach((input) => {
+      const raw = input.value.trim();
+      if (raw === '') return;
+      const paise = amountStringToPaise(raw, true);
+      if (paise !== null) sum += paise;
+    });
+    const summary = $('exactSummary');
+    summary.classList.remove('is-good', 'is-warn');
+    if (!amount) {
+      summary.textContent = 'Enter an amount to allocate';
+    } else {
+      const remaining = amount - sum;
+      if (remaining === 0) {
+        summary.innerHTML = '<strong>Fully allocated</strong>';
+        summary.classList.add('is-good');
+      } else if (remaining > 0) {
+        summary.innerHTML = `<strong>${formatINR(remaining)}</strong> left to assign`;
+        summary.classList.add('is-warn');
+      } else {
+        summary.innerHTML = `<strong>${formatINR(-remaining)}</strong> over the total`;
+        summary.classList.add('is-warn');
+      }
+    }
+  }
+
+  if (splitType === 'shares') {
+    const mode = currentShareMode();
+    const inputs = $$('#sharesRows [data-split-input="shares"]');
+    const weights = [];
+    let total = 0;
+    inputs.forEach((input) => {
+      const parsed = weightInputToNumber(input.value, true);
+      const weight = parsed === null ? 0 : parsed;
+      weights.push({ key: input.dataset.memberId, weight });
+      total += weight;
+    });
+    const allocations = new Map();
+    if (amount > 0 && total > 0) {
+      allocateProportional(amount, weights).forEach(([id, paise]) => allocations.set(id, paise));
+    }
+    inputs.forEach((input) => {
+      const calc = input.closest('.split-row').querySelector('.split-row__calc');
+      const value = allocations.get(input.dataset.memberId);
+      if (calc) calc.textContent = value !== undefined ? formatINR(value) : '—';
+    });
+    const summary = $('sharesSummary');
+    summary.classList.remove('is-good', 'is-warn');
+    if (mode === 'percent') {
+      const diff = 100 - total;
+      if (Math.abs(diff) <= 0.011) {
+        summary.innerHTML = '<strong>100%</strong> allocated';
+        summary.classList.add('is-good');
+      } else if (diff > 0) {
+        summary.innerHTML = `<strong>${formatWeight(total)}%</strong> of 100%`;
+        summary.classList.add('is-warn');
+      } else {
+        summary.innerHTML = `<strong>${formatWeight(total)}%</strong> · ${formatWeight(-diff)}% over`;
+        summary.classList.add('is-warn');
+      }
+    } else if (total > 0) {
+      summary.innerHTML = `<strong>${formatWeight(total)}</strong> ${total === 1 ? 'share' : 'shares'} in total`;
+    } else {
+      summary.textContent = 'Add at least one share';
+      summary.classList.add('is-warn');
+    }
+  }
+}
+
+function applySplitPanels(type, shareMode) {
+  $('equalPanel').hidden = type !== 'equal';
+  $('exactPanel').hidden = type !== 'exact';
+  $('sharesPanel').hidden = type !== 'shares';
+  updateSharesCopy(shareMode);
+}
+
+function openExpenseDialog(expenseId = null) {
+  if (!state.members.length) {
+    showToast('Add a traveller before recording an expense.');
+    openMemberDialog();
+    return;
+  }
+  const expense = expenseId ? state.expenses.find((item) => item.id === expenseId) : null;
+  if (expenseId && !expense) {
+    showToast('That expense no longer exists.');
+    return;
+  }
+  editingExpenseId = expense ? expense.id : null;
+  clearExpenseErrors();
+  $('expenseId').value = expense ? expense.id : '';
+  $('expenseDialogEyebrow').textContent = expense ? 'Edit expense' : 'New expense';
+  $('expenseDialogTitle').textContent = expense ? 'Edit this expense' : 'Add an expense';
+  $('expenseSubmitBtn').textContent = expense ? 'Save changes' : 'Save expense';
+  $('expenseTitle').value = expense ? expense.title : '';
+  $('expenseAmount').value = expense ? formatRupeeInput(expense.amountPaise) : '';
+  $('expenseCategory').value = expense ? expense.category : 'Stay';
+  populatePayerOptions(expense ? expense.paidBy : state.members[0].id);
+  $('expenseDate').value = expense ? expense.date : defaultExpenseDate();
+
+  const splitType = expense ? expense.split.type : 'equal';
+  $$('input[name="splitType"]').forEach((radio) => { radio.checked = radio.value === splitType; });
+  const equalIds = new Set(expense && splitType === 'equal' ? expense.split.participantIds : state.members.map((member) => member.id));
+  $('equalRows').innerHTML = equalRowsHtml(equalIds);
+  const exactValues = expense && splitType === 'exact' ? expense.split.values : null;
+  $('exactRows').innerHTML = valueRowsHtml('exact', exactValues, 'shares');
+  const shareMode = expense && splitType === 'shares' ? expense.split.mode : 'shares';
+  $$('input[name="shareMode"]').forEach((radio) => { radio.checked = radio.value === shareMode; });
+  const shareValues = expense && splitType === 'shares' ? expense.split.values : defaultShareValues();
+  $('sharesRows').innerHTML = valueRowsHtml('shares', shareValues, shareMode);
+  applySplitPanels(splitType, shareMode);
+  updateExpensePreviews();
+  $('expenseDialog').showModal();
+  $('expenseTitle').focus();
+}
+
+function handleSplitTypeChange() {
+  const type = currentSplitType();
+  const mode = currentShareMode();
+  applySplitPanels(type, mode);
+  setErrorMessage('err-split', '');
+  if (type === 'exact') {
+    const inputs = $$('#exactRows [data-split-input="exact"]');
+    if (inputs.length && inputs.every((input) => input.value.trim() === '')) {
+      const amount = previewAmountPaise();
+      if (amount) distributeExactEqually();
+    }
+  }
+  updateExpensePreviews();
+}
+
+function handleShareModeChange() {
+  const mode = currentShareMode();
+  const current = $$('#sharesRows [data-split-input="shares"]').map((input) => {
+    const parsed = weightInputToNumber(input.value, true);
+    return { key: input.dataset.memberId, weight: parsed === null ? 0 : parsed };
+  });
+  const total = current.reduce((sum, entry) => sum + entry.weight, 0);
+  let values = {};
+  if (mode === 'percent') {
+    if (total <= 0) {
+      values = equalPercentValues();
+    } else if (Math.abs(total - 100) <= 0.011) {
+      current.forEach((entry) => { if (entry.weight > 0) values[entry.key] = entry.weight; });
+    } else {
+      allocateProportional(10000, current).forEach(([id, hundredths]) => {
+        if (hundredths > 0) values[id] = hundredths / 100;
+      });
+    }
+  } else if (total > 0) {
+    current.forEach((entry) => { if (entry.weight > 0) values[entry.key] = entry.weight; });
+  } else {
+    values = defaultShareValues();
+  }
+  $('sharesRows').innerHTML = valueRowsHtml('shares', values, mode);
+  updateSharesCopy(mode);
+  setErrorMessage('err-split', '');
+  updateExpensePreviews();
+}
+
+function handleExpenseSubmit(event) {
+  event.preventDefault();
+  clearExpenseErrors();
+  let firstInvalid = null;
+  const noteInvalid = (element) => { if (!firstInvalid && element) firstInvalid = element; };
+
+  const titleInput = $('expenseTitle');
+  const title = titleInput.value.trim().replace(/\s+/g, ' ');
+  if (!title) {
+    setFieldMessage('expenseTitle', 'err-expenseTitle', 'Give this expense a short title.');
+    noteInvalid(titleInput);
+  }
+
+  const amountInput = $('expenseAmount');
+  let amountPaise = String(amountInput.value).trim() === '' ? null : amountStringToPaise(amountInput.value, false);
+  if (amountPaise === null || amountPaise > MAX_AMOUNT_PAISE) {
+    amountPaise = null;
+    setFieldMessage('expenseAmount', 'err-expenseAmount', 'Enter an amount between ₹0.01 and ₹99,99,999.');
+    noteInvalid(amountInput);
+  }
+
+  const categorySelect = $('expenseCategory');
+  const category = categorySelect.value;
+  if (!CATEGORY_IDS.includes(category)) {
+    setFieldMessage('expenseCategory', 'err-expenseCategory', 'Pick a category.');
+    noteInvalid(categorySelect);
+  }
+
+  const payerSelect = $('expensePayer');
+  const paidBy = payerSelect.value;
+  if (!memberById(paidBy)) {
+    setFieldMessage('expensePayer', 'err-expensePayer', 'Choose who paid.');
+    noteInvalid(payerSelect);
+  }
+
+  const dateInput = $('expenseDate');
+  const date = dateInput.value;
+  if (!isValidISODate(date)) {
+    setFieldMessage('expenseDate', 'err-expenseDate', 'Pick a valid date.');
+    noteInvalid(dateInput);
+  }
+
+  const type = currentSplitType();
+  let split = null;
+  let splitFocus = null;
+
+  if (type === 'equal') {
+    const checks = $$('#equalRows .split-check');
+    const ids = checks.filter((input) => input.checked).map((input) => input.dataset.memberId).filter((id) => memberById(id));
+    if (!ids.length) {
+      setErrorMessage('err-split', 'Choose at least one person to split with.');
+      checks.forEach((input) => input.setAttribute('aria-invalid', 'true'));
+      splitFocus = checks[0] || null;
+    } else {
+      split = { type: 'equal', participantIds: ids };
+    }
+  } else if (type === 'exact') {
+    const inputs = $$('#exactRows [data-split-input="exact"]');
+    let sum = 0;
+    const invalidInputs = [];
+    inputs.forEach((input) => {
+      const raw = input.value.trim();
+      const paise = raw === '' ? 0 : amountStringToPaise(raw, true);
+      if (paise === null) {
+        invalidInputs.push(input);
+        input.setAttribute('aria-invalid', 'true');
+      } else {
+        sum += paise;
+      }
+    });
+    if (invalidInputs.length) {
+      setErrorMessage('err-split', 'Enter valid amounts of ₹0 or more for each person.');
+      splitFocus = invalidInputs[0];
+    } else if (amountPaise !== null) {
+      if (sum !== amountPaise) {
+        const diff = amountPaise - sum;
+        setErrorMessage('err-split', diff > 0
+          ? `Exact amounts add up to ${formatINR(sum)} — ${formatINR(diff)} short of ${formatINR(amountPaise)}.`
+          : `Exact amounts add up to ${formatINR(sum)} — ${formatINR(-diff)} over ${formatINR(amountPaise)}.`);
+        inputs.forEach((input) => input.setAttribute('aria-invalid', 'true'));
+        splitFocus = inputs[0];
+      } else {
+        const values = {};
+        inputs.forEach((input) => {
+          const paise = amountStringToPaise(input.value.trim(), true) || 0;
+          if (paise > 0) values[input.dataset.memberId] = paise;
+        });
+        split = { type: 'exact', values };
+      }
+    } else {
+      splitFocus = inputs[0];
+    }
+  } else {
+    const mode = currentShareMode();
+    const inputs = $$('#sharesRows [data-split-input="shares"]');
+    let total = 0;
+    const invalidInputs = [];
+    const overLimitInputs = [];
+    inputs.forEach((input) => {
+      const weight = weightInputToNumber(input.value, true);
+      if (weight === null) {
+        invalidInputs.push(input);
+        input.setAttribute('aria-invalid', 'true');
+      } else {
+        total += weight;
+        if (weight > MAX_SHARE_WEIGHT || (mode === 'percent' && weight > 100)) {
+          overLimitInputs.push(input);
+          input.setAttribute('aria-invalid', 'true');
+        }
+      }
+    });
+    if (invalidInputs.length) {
+      setErrorMessage('err-split', 'Enter valid numbers of 0 or more, with up to 2 decimals.');
+      splitFocus = invalidInputs[0];
+    } else if (overLimitInputs.length) {
+      setErrorMessage('err-split', mode === 'percent' ? 'Each percentage must be between 0 and 100.' : 'Each share weight must be between 0 and 10,000.');
+      splitFocus = overLimitInputs[0];
+    } else if (mode === 'percent') {
+      if (Math.abs(total - 100) > 0.011) {
+        setErrorMessage('err-split', `Percentages must add up to 100% — they currently total ${formatWeight(total)}%.`);
+        inputs.forEach((input) => input.setAttribute('aria-invalid', 'true'));
+        splitFocus = inputs[0];
+      } else {
+        const values = {};
+        inputs.forEach((input) => {
+          const weight = weightInputToNumber(input.value, true) || 0;
+          if (weight > 0) values[input.dataset.memberId] = weight;
+        });
+        split = { type: 'shares', mode: 'percent', values };
+      }
+    } else if (total <= 0) {
+      setErrorMessage('err-split', 'Give at least one person a share greater than 0.');
+      inputs.forEach((input) => input.setAttribute('aria-invalid', 'true'));
+      splitFocus = inputs[0];
+    } else {
+      const values = {};
+      inputs.forEach((input) => {
+        const weight = weightInputToNumber(input.value, true) || 0;
+        if (weight > 0) values[input.dataset.memberId] = weight;
+      });
+      split = { type: 'shares', mode: 'shares', values };
+    }
+  }
+
+  if (!split) noteInvalid(splitFocus || $('expenseForm').querySelector('input[name="splitType"]:checked'));
+
+  if (firstInvalid) {
+    if (firstInvalid.focus) firstInvalid.focus();
+    return;
+  }
+
+  const existing = editingExpenseId ? state.expenses.find((item) => item.id === editingExpenseId) : null;
+  const expense = {
+    id: existing ? existing.id : uid('e'),
+    title,
+    amountPaise,
+    paidBy,
+    category,
+    date,
+    split,
+    createdAt: existing ? existing.createdAt : Date.now()
+  };
+  if (existing) state.expenses = state.expenses.map((item) => (item.id === expense.id ? expense : item));
+  else state.expenses.push(expense);
+  persist();
+  renderAll();
+  $('expenseDialog').close('saved');
+  showToast(existing ? 'Expense updated.' : `Expense added: ${title} · ${formatINR(amountPaise)}.`);
+}
+
+function openMemberDialog(memberId = null) {
+  const member = memberId ? memberById(memberId) : null;
+  if (memberId && !member) {
+    showToast('That traveller no longer exists.');
+    return;
+  }
+  $('memberId').value = member ? member.id : '';
+  $('memberDialogEyebrow').textContent = member ? 'Edit traveller' : 'New traveller';
+  $('memberDialogTitle').textContent = member ? 'Edit traveller' : 'Add a traveller';
+  $('memberSubmitBtn').textContent = member ? 'Save changes' : 'Save traveller';
+  $('memberName').value = member ? member.name : '';
+  $('memberUpi').value = member ? member.upi : '';
+  setFieldMessage('memberName', 'err-memberName', '');
+  setFieldMessage('memberUpi', 'err-memberUpi', '');
+  $('memberDialog').showModal();
+  $('memberName').focus();
+}
+
+function handleMemberSubmit(event) {
+  event.preventDefault();
+  setFieldMessage('memberName', 'err-memberName', '');
+  setFieldMessage('memberUpi', 'err-memberUpi', '');
+  let firstInvalid = null;
+  const editingId = $('memberId').value || null;
+  const existing = editingId ? memberById(editingId) : null;
+  const nameInput = $('memberName');
+  const name = nameInput.value.trim().replace(/\s+/g, ' ');
+  if (!name) {
+    setFieldMessage('memberName', 'err-memberName', 'Enter a name.');
+    firstInvalid = firstInvalid || nameInput;
+  } else if (state.members.some((member) => member.id !== editingId && member.name.toLowerCase() === name.toLowerCase())) {
+    setFieldMessage('memberName', 'err-memberName', 'There is already a traveller with this name.');
+    firstInvalid = firstInvalid || nameInput;
+  }
+  const upiInput = $('memberUpi');
+  const upi = upiInput.value.trim().toLowerCase();
+  if (upi && !UPI_REGEX.test(upi)) {
+    setFieldMessage('memberUpi', 'err-memberUpi', 'Enter a valid UPI ID, like name@okaxis.');
+    firstInvalid = firstInvalid || upiInput;
+  }
+  if (firstInvalid) {
+    firstInvalid.focus();
+    return;
+  }
+  if (existing) {
+    state.members = state.members.map((member) => (member.id === existing.id ? { ...member, name, upi } : member));
+    persist();
+    renderAll();
+    $('memberDialog').close('saved');
+    showToast(upi ? 'Traveller updated.' : 'Traveller updated. No UPI ID on file yet.');
+  } else {
+    state.members.push({ id: uid('m'), name, upi });
+    persist();
+    renderAll();
+    $('memberDialog').close('saved');
+    showToast(upi ? `${name} added to the trip.` : `${name} added. Add a UPI ID whenever you are ready.`);
+  }
+}
+
+function openTripDialog() {
+  $('tripName').value = state.trip.name;
+  $('tripDestination').value = state.trip.destination;
+  $('tripStart').value = state.trip.startDate;
+  $('tripEnd').value = state.trip.endDate;
+  setFieldMessage('tripName', 'err-tripName', '');
+  setFieldMessage('tripDestination', 'err-tripDestination', '');
+  setFieldMessage('tripStart', 'err-tripStart', '');
+  setFieldMessage('tripEnd', 'err-tripEnd', '');
+  $('tripDialog').showModal();
+  $('tripName').focus();
+}
+
+function handleTripSubmit(event) {
+  event.preventDefault();
+  setFieldMessage('tripName', 'err-tripName', '');
+  setFieldMessage('tripDestination', 'err-tripDestination', '');
+  setFieldMessage('tripStart', 'err-tripStart', '');
+  setFieldMessage('tripEnd', 'err-tripEnd', '');
+  let firstInvalid = null;
+  const nameInput = $('tripName');
+  const destinationInput = $('tripDestination');
+  const startInput = $('tripStart');
+  const endInput = $('tripEnd');
+  const name = nameInput.value.trim().replace(/\s+/g, ' ');
+  const destination = destinationInput.value.trim().replace(/\s+/g, ' ');
+  const startDate = startInput.value;
+  const endDate = endInput.value;
+  if (!name) {
+    setFieldMessage('tripName', 'err-tripName', 'Give the trip a name.');
+    firstInvalid = firstInvalid || nameInput;
+  }
+  if (!destination) {
+    setFieldMessage('tripDestination', 'err-tripDestination', 'Where are you headed?');
+    firstInvalid = firstInvalid || destinationInput;
+  }
+  if (!isValidISODate(startDate)) {
+    setFieldMessage('tripStart', 'err-tripStart', 'Pick a valid start date.');
+    firstInvalid = firstInvalid || startInput;
+  }
+  if (!isValidISODate(endDate)) {
+    setFieldMessage('tripEnd', 'err-tripEnd', 'Pick a valid end date.');
+    firstInvalid = firstInvalid || endInput;
+  } else if (isValidISODate(startDate) && endDate < startDate) {
+    setFieldMessage('tripEnd', 'err-tripEnd', 'End date cannot be before the start date.');
+    firstInvalid = firstInvalid || endInput;
+  }
+  if (firstInvalid) {
+    firstInvalid.focus();
+    return;
+  }
+  state.trip = { name, destination, startDate, endDate };
+  persist();
+  renderAll();
+  $('tripDialog').close('saved');
+  showToast('Trip details updated.');
+}
+
+function handleDocumentAction(event) {
+  if (!(event.target instanceof Element)) return;
+  const closer = event.target.closest('[data-close-dialog]');
+  if (closer) {
+    const dialog = closer.closest('dialog');
+    if (dialog) dialog.close('cancel');
+    return;
+  }
+  const trigger = event.target.closest('[data-action]');
+  if (!trigger) return;
+  const action = trigger.dataset.action;
+  if (action === 'open-add-expense') openExpenseDialog();
+  else if (action === 'open-add-member') openMemberDialog();
+  else if (action === 'edit-expense') openExpenseDialog(trigger.dataset.id);
+  else if (action === 'delete-expense') requestDeleteExpense(trigger.dataset.id);
+  else if (action === 'edit-member') openMemberDialog(trigger.dataset.id);
+  else if (action === 'remove-member') requestRemoveMember(trigger.dataset.id);
+  else if (action === 'mark-paid') {
+    const amount = Number(trigger.dataset.amount);
+    recordSettlement(trigger.dataset.from, trigger.dataset.to, amount);
+  } else if (action === 'undo-settlement') {
+    undoPayout(trigger.dataset.id);
+  }
+}
+
+async function handleCopySummary() {
+  const text = buildSettlementSummary();
+  const copied = await copyText(text);
+  showToast(copied ? 'Settlement summary copied — paste it into WhatsApp.' : 'Could not copy automatically. Please try again.', { duration: copied ? 3600 : 4600 });
+}
+
+function init() {
+  hydrateIcons();
+  renderAll();
+
+  document.addEventListener('click', handleDocumentAction);
+  $$('dialog.modal').forEach((dialog) => {
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close('cancel');
+    });
+  });
+
+  $('confirmCancel').addEventListener('click', () => $('confirmDialog').close('cancel'));
+  $('confirmClose').addEventListener('click', () => $('confirmDialog').close('cancel'));
+  $('confirmOk').addEventListener('click', () => $('confirmDialog').close('confirm'));
+  $('confirmDialog').addEventListener('close', () => {
+    const resolve = confirmResolve;
+    confirmResolve = null;
+    if (resolve) resolve($('confirmDialog').returnValue === 'confirm');
+  });
+
+  $('addExpenseBtn').addEventListener('click', () => openExpenseDialog());
+  $('addMemberBtn').addEventListener('click', () => openMemberDialog());
+  $('editTripBtn').addEventListener('click', openTripDialog);
+  $('resetSampleBtn').addEventListener('click', resetToSample);
+  $('copySummaryBtn').addEventListener('click', handleCopySummary);
+
+  $('expenseForm').addEventListener('submit', handleExpenseSubmit);
+  $('expenseForm').addEventListener('input', (event) => {
+    const target = event.target;
+    if (target.id === 'expenseTitle') {
+      setFieldMessage('expenseTitle', 'err-expenseTitle', '');
+    } else if (target.id === 'expenseAmount') {
+      setFieldMessage('expenseAmount', 'err-expenseAmount', '');
+      updateExpensePreviews();
+    } else if (target.dataset && target.dataset.splitInput) {
+      setErrorMessage('err-split', '');
+      $$('[data-split-input]').forEach((input) => input.removeAttribute('aria-invalid'));
+      updateExpensePreviews();
+    }
+  });
+  $('expenseForm').addEventListener('change', (event) => {
+    const target = event.target;
+    if (target.name === 'splitType') {
+      handleSplitTypeChange();
+    } else if (target.name === 'shareMode') {
+      handleShareModeChange();
+    } else if (target.classList.contains('split-check')) {
+      setErrorMessage('err-split', '');
+      $$('#equalRows .split-check').forEach((input) => input.removeAttribute('aria-invalid'));
+      updateExpensePreviews();
+    } else if (target.id === 'expenseCategory') {
+      setFieldMessage('expenseCategory', 'err-expenseCategory', '');
+    } else if (target.id === 'expensePayer') {
+      setFieldMessage('expensePayer', 'err-expensePayer', '');
+    } else if (target.id === 'expenseDate') {
+      setFieldMessage('expenseDate', 'err-expenseDate', '');
+    }
+  });
+
+  $('equalAllBtn').addEventListener('click', () => {
+    $$('#equalRows .split-check').forEach((input) => { input.checked = true; });
+    setErrorMessage('err-split', '');
+    updateExpensePreviews();
+  });
+  $('equalNoneBtn').addEventListener('click', () => {
+    $$('#equalRows .split-check').forEach((input) => { input.checked = false; });
+    setErrorMessage('err-split', '');
+    updateExpensePreviews();
+  });
+  $('exactDistributeBtn').addEventListener('click', distributeExactEqually);
+  $('exactClearBtn').addEventListener('click', () => {
+    $$('#exactRows [data-split-input="exact"]').forEach((input) => {
+      input.value = '';
+      input.removeAttribute('aria-invalid');
+    });
+    setErrorMessage('err-split', '');
+    updateExpensePreviews();
+  });
+  $('exactRows').addEventListener('input', () => {
+    setErrorMessage('err-split', '');
+    $$('#exactRows [data-split-input]').forEach((input) => input.removeAttribute('aria-invalid'));
+  });
+  $('sharesRows').addEventListener('input', () => {
+    setErrorMessage('err-split', '');
+    $$('#sharesRows [data-split-input]').forEach((input) => input.removeAttribute('aria-invalid'));
+  });
+
+  $('memberForm').addEventListener('submit', handleMemberSubmit);
+  $('memberForm').addEventListener('input', (event) => {
+    if (event.target.id === 'memberName') setFieldMessage('memberName', 'err-memberName', '');
+    if (event.target.id === 'memberUpi') setFieldMessage('memberUpi', 'err-memberUpi', '');
+  });
+  $('tripForm').addEventListener('submit', handleTripSubmit);
+  $('tripForm').addEventListener('input', (event) => {
+    const map = { tripName: ['tripName', 'err-tripName'], tripDestination: ['tripDestination', 'err-tripDestination'], tripStart: ['tripStart', 'err-tripStart'], tripEnd: ['tripEnd', 'err-tripEnd'] };
+    const pair = map[event.target.id];
+    if (pair) setFieldMessage(pair[0], pair[1], '');
+  });
+}
+
+init();
+})();
+</script>
+</body>
+</html>
