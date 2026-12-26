@@ -137,6 +137,8 @@ p, h1, h2, h3, h4 { overflow-wrap: break-word; }
 }
 .icon-btn:hover { background: var(--surface-2); color: var(--ink); }
 .icon-btn--danger:hover { background: var(--red-soft); color: var(--red); }
+.icon-btn:disabled { opacity: .38; cursor: not-allowed; }
+.icon-btn:disabled:hover { background: transparent; color: var(--muted); }
 
 main.shell { padding-block: 38px 58px; }
 
@@ -1787,7 +1789,7 @@ function renderMembers() {
       </div>
       <div class="member-row__actions">
         <button type="button" class="icon-btn" data-action="edit-member" data-id="${escapeHtml(member.id)}" aria-label="Edit ${escapeHtml(member.name)}" title="Edit traveller">${icon('edit', 17)}</button>
-        <button type="button" class="icon-btn icon-btn--danger" data-action="remove-member" data-id="${escapeHtml(member.id)}" aria-label="Remove ${escapeHtml(member.name)}" title="Remove traveller">${icon('trash', 17)}</button>
+        <button type="button" class="icon-btn icon-btn--danger" data-action="remove-member" data-id="${escapeHtml(member.id)}" aria-label="Remove ${escapeHtml(member.name)}" title="${state.members.length <= 1 ? 'A trip needs at least one traveller.' : 'Remove traveller'}"${state.members.length <= 1 ? ' disabled aria-disabled="true"' : ''}>${icon('trash', 17)}</button>
       </div>
     </div>`;
   }).join('');
